@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ .Site.Language.Locale }}">
+  {{ partial "header.html" . }}
+  <body>
+    <div class="site-width">
+      {{ partial "head.html" . }}
+      {{- /* Menu destinations (home, blog, about, tags...) are top level: no
+             "cd ..", so switching tabs never moves the page title. */ -}}
+      {{- $isMenuPage := false -}}
+      {{- range site.Menus.main -}}{{- if eq .URL $.RelPermalink -}}{{- $isMenuPage = true -}}{{- end -}}{{- end -}}
+      {{ if not $isMenuPage }}{{ block "back" . }}{{ end }}{{ end }}
+    </div>
+    <div class="content{{ if .IsHome }} site-width{{ end }}">
+      {{ block "main" . }}{{ end }}
+      {{ partial "footer.html" . }}
+    </div>
+  </body>
+</html>

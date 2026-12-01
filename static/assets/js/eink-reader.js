@@ -123,16 +123,33 @@
     }
   }
 
+  // The paged reader takes the article on single pages, or the one entry
+  // list on list pages (blog, clippings, a tag). List rows are li.post too,
+  // so the article is matched by tag, never by the bare .post class.
   function findReader() {
-    var posts = document.getElementsByClassName("post");
-    var docs = document.getElementsByClassName("code-space-doc");
-    var remoteDocs = document.getElementsByClassName("ink-reader-article");
-    var remoteDoc = remoteDocs[0];
+    var remoteDoc = document.getElementsByClassName("ink-reader-article")[0];
+    var lists;
 
     if (remoteDoc && remoteDoc.className.indexOf("is-ready") !== -1) {
       return remoteDoc;
     }
-    return posts[0] || docs[0] || null;
+    if (!document.querySelector) {
+      return null;
+    }
+    lists = document.querySelectorAll("ul.posts");
+    if (lists.length > 1) {
+      // Archive: one list per year under the same parent; page the parent
+      // so year headings travel with their entries.
+      for (var i = 1; i < lists.length; i += 1) {
+        if (lists[i].parentNode !== lists[0].parentNode) {
+          return null;
+        }
+      }
+      return lists[0].parentNode;
+    }
+    return document.querySelector("article.post") ||
+      document.querySelector(".code-space-doc") ||
+      lists[0] || null;
   }
 
   function createButton(label, className, direction) {
@@ -158,9 +175,17 @@
 
     reader.setAttribute("data-eink-reader-started", "true");
 
+    // The floating TOC becomes a contents page right after the title, like a
+    // printed book; its links turn pages through handleHashClick.
+    var toc = reader.querySelector ? reader.querySelector(".toc") : null;
+    var heading = reader.querySelector ? reader.querySelector(".article-heading") : null;
+    if (toc && heading && heading.parentNode) {
+      heading.parentNode.insertBefore(toc, heading.nextSibling);
+    }
+
     var controls = document.createElement("nav");
-    var previous = createButton("< PREV", "eink-reader__button--previous", "previous");
-    var next = createButton("NEXT >", "eink-reader__button--next", "next");
+    var previous = createButton("\u2190 prev", "eink-reader__button--previous", "previous");
+    var next = createButton("next \u2192", "eink-reader__button--next", "next");
     var status = document.createElement("span");
     var currentPage = 0;
     var pageCount = 1;
@@ -183,10 +208,12 @@
     }
 
     function updateControls() {
+      // A single page needs no controls; keep the ruled line out of the way.
+      controls.style.visibility = pageCount < 2 ? "hidden" : "";
       previous.disabled = currentPage === 0;
       next.disabled = currentPage >= pageCount - 1;
-      status.innerHTML = "PAGE " + twoDigits(currentPage + 1) +
-        "/" + twoDigits(pageCount);
+      status.innerHTML = twoDigits(currentPage + 1) +
+        " / " + twoDigits(pageCount);
     }
 
     function showPage(page) {
@@ -195,8 +222,10 @@
       updateControls();
     }
 
+    // Code and tables fragment across pages (CSS lets them break), so only
+    // atomic media is capped to one page height.
     function sizeTallContent(availableHeight) {
-      var tags = ["pre", "table", "img", "video", "iframe"];
+      var tags = ["img", "video", "iframe", "svg"];
       var maxHeight = Math.max(180, availableHeight - 32) + "px";
       var tagIndex;
       var itemIndex;
@@ -222,7 +251,7 @@
     }
 
     function clearTallContent() {
-      var tags = ["pre", "table", "img", "video", "iframe"];
+      var tags = ["img", "video", "iframe", "svg"];
       var tagIndex;
       var itemIndex;
 
@@ -298,6 +327,54 @@
       showPage(Math.min(previousPage, pageCount - 1));
     }
 
+    // In-page links (TOC, footnotes) cannot scroll a paged column box: turn
+    // to the page that holds the target instead.
+    function pageOf(target) {
+      var offset = target.getBoundingClientRect().left -
+        reader.getBoundingClientRect().left + reader.scrollLeft;
+
+      return Math.floor((offset + 1) / (pageWidth || 1));
+    }
+
+    function goToHash(hash) {
+      var id;
+      var target;
+
+      if (!hash || hash.length < 2 ||
+          root.className.indexOf("eink-reader-enabled") === -1) {
+        return false;
+      }
+      try {
+        id = decodeURIComponent(hash.substring(1));
+      } catch (error) {
+        id = hash.substring(1);
+      }
+      target = document.getElementById(id);
+      if (!target || !reader.contains(target)) {
+        return false;
+      }
+      showPage(pageOf(target));
+      return true;
+    }
+
+    function handleHashClick(event) {
+      var link = event.target;
+
+      while (link && link.tagName && link.tagName.toLowerCase() !== "a") {
+        link = link.parentNode;
+      }
+      if (!link || !link.getAttribute) {
+        return;
+      }
+      var href = link.getAttribute("href") || "";
+      if (href.charAt(0) === "#" && goToHash(href)) {
+        if (event.preventDefault) {
+          event.preventDefault();
+        }
+        event.returnValue = false;
+      }
+    }
+
     function changePage(event) {
       var direction = event.currentTarget ?
         event.currentTarget.getAttribute("data-direction") :
@@ -341,6 +418,7 @@
     addEvent(previous, "click", changePage);
     addEvent(next, "click", changePage);
     addEvent(document, "keydown", handleKey);
+    addEvent(document, "click", handleHashClick);
     addEvent(window, "resize", scheduleMeasure);
     addEvent(window, "orientationchange", measure);
     addEvent(window, "load", measure);
@@ -355,6 +433,7 @@
     }
 
     measure();
+    goToHash(window.location.hash);
   }
 
   forceCodeColors();

@@ -2,7 +2,10 @@
 {{ if isset .Data "Term" }}
 <h1>Entries tagged - "{{ .Data.Term }}"</h1>
 {{ else }}
-<h1 class="page-title">All articles</h1>
+<div class="list-head">
+	<h1 class="page-title">{{ .Title }}</h1>
+	<p class="list-head__meta">{{ with .Description }}<span>{{ . }}</span>{{ end }}<span class="list-head__count">{{ len .RegularPages }} entries</span></p>
+</div>
 {{ end }}
 
 <ul class="posts">
@@ -17,14 +20,14 @@
 					{{- range sort (where $pages "Params.series" $series) "Params.series_order" "asc" -}}
 					{{- if not (in ($.Site.Params.excludedTypes | default (slice "page")) .Type) -}}
 					<li class="post">
-						<a href="{{ .RelPermalink }}">{{ .Title }}</a> <span class="meta">{{ .Date.Format "Jan 2, 2006" }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</span>
+						<a href="{{ .RelPermalink }}">{{ .Title }}</a> <span class="meta">{{ .Date.Format "2006-01-02" }}{{ if .Draft }} <span class="draft-label">draft</span> {{ end }}</span>
 					</li>
 					{{- end -}}
 					{{- end -}}
 				{{- end -}}
 			{{- else -}}
 			<li class="post">
-				<a href="{{ .RelPermalink }}">{{ .Title }}</a> <span class="meta">{{ .Date.Format "Jan 2, 2006" }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</span>
+				<a href="{{ .RelPermalink }}">{{ .Title }}</a> <span class="meta">{{ .Date.Format "2006-01-02" }}{{ if .Draft }} <span class="draft-label">draft</span> {{ end }}</span>
 			</li>
 			{{- end -}}
 		{{- end -}}

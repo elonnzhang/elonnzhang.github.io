@@ -4,7 +4,7 @@ description: 一些在现实里遇见的光、风景和人。
 date: 2026-08-30
 galleryKind: album
 categories: [personal]
-images:
+photos:
   - src: /assets/gallery/b80e626f-4e87-468c-b59f-f93d530537c4.png
     title: 夏天，城市边缘
     alt: 蓝天下的白色建筑和花园 - 腾讯总部大楼

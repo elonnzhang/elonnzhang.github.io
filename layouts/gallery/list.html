@@ -1,11 +1,15 @@
+{{ define "back" }}
+{{ $back := "/" }}
+{{ if ne .RelPermalink ("/gallery/" | relURL) }}{{ $back = "/gallery/" | relURL }}{{ end }}
+<a class="tui-back" href="{{ $back }}" aria-label="返回上一页 / go up">cd ..</a>
+{{ end }}
+
 {{ define "main" }}
+<main class="gallery">
   {{ if eq .Params.galleryKind "categories" }}
     {{ partial "gallery-categories.html" . }}
   {{ else }}
     {{ partial "gallery-index.html" . }}
   {{ end }}
-{{ end }}
-
-{{ define "scripts" }}
-  <script src="{{ "/assets/js/gallery.js" | relURL }}" defer></script>
+</main>
 {{ end }}

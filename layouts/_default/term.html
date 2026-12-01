@@ -1,18 +1,24 @@
-{{ define "main" }}
+{{ define "back" }}
 {{ $back := "/" }}
 {{ with .Parent }}{{ if .RelPermalink }}{{ $back = .RelPermalink }}{{ end }}{{ end }}
-<a class="tui-back" href="{{ $back }}" aria-label="返回上一页 / go up"><span class="tui-back__cmd">cd ..</span><span class="tui-back__hint" aria-hidden="true"># 返回上一页</span></a>
+<a class="tui-back" href="{{ $back }}" aria-label="返回上一页 / go up">cd ..</a>
+{{ end }}
+
+{{ define "main" }}
 {{ if isset .Data "Term" }}
-<h1 class="page-title">Entries tagged - "{{ .Data.Term }}"</h1>
+<div class="list-head">
+	<h1 class="page-title"><span class="list-head__hash" aria-hidden="true">#</span>{{ .Data.Term }}</h1>
+	<p class="list-head__meta"><span class="list-head__count">{{ len .Pages }} entries</span></p>
+</div>
 {{ else }}
-<h1 class="page-title">All articles</h1>
+<h1 class="page-title"></h1>
 {{ end }}
 
 <ul class="posts">
 	{{- range .Data.Pages -}}
 		{{- if (not (in (.Site.Params.excludedTypes | default (slice "page")) .Type)) -}}
 		<li class="post">
-			<a href="{{ .RelPermalink }}">{{.Title}}</a> <span class="meta">{{ .Date.Format "Jan 2, 2006" }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</span>
+			<a href="{{ .RelPermalink }}">{{.Title}}</a> <span class="meta">{{ .Date.Format "2006-01-02" }}{{ if .Draft }} <span class="draft-label">draft</span> {{ end }}</span>
 		</li>
 		{{- end -}}
 	{{- end -}}

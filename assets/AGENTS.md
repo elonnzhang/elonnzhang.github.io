@@ -1,12 +1,9 @@
-# Asset Guide
+# Assets
 
-The assets directory contains resources processed by Hugo Pipes. Live styles are `css/chroma.css` (Chroma token colors), `css/neat-annotations.css` (hand-drawn callouts), and `css/tui-patch.css` (TUI overlay), all loaded via `params.customCSS`. `main.scss` is a leftover and is not wired on the archie base.
-
-## Rules
-
-- Keep SCSS compatible with Hugo's extended Sass compiler.
-- Use the existing color tokens, zero letter spacing, responsive constraints, and normal/E-Ink selectors unless a visual redesign is requested.
-- Put directly published images, fonts, and browser scripts in static/ unless they require Hugo processing.
-- Do not add external font services or unnecessary build dependencies.
-- Verify that a Hugo build creates the fingerprinted CSS referenced by generated HTML.
-
+- Live CSS: `css/chroma.css`, `css/neat-annotations.css`, `css/tui-patch.css`
+  (loaded via `params.customCSS`).
+- `illustrations/nole.txt` is the home ASCII cube.
+- Use the tokens in DESIGN.md; letter-spacing 0; every new rule needs a dark
+  (`html[data-theme="dark"]`) and E-Ink (`html.eink`) check.
+- Fonts, images and browser scripts go in `static/` unless Hugo must process
+  them. No external font services or new build dependencies.

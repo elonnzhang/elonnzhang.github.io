@@ -4,7 +4,7 @@ description: Kindle 上的笔记，浏览器里的瞬间，以及值得留档的
 date: 2025-08-20
 galleryKind: album
 categories: [kindle, web]
-images:
+photos:
   - src: /assets/gallery/100c0f4b-b29e-4670-ae13-ec43103459c7.png
     title: When I was young and successful
     alt: 电影对白截图，黑底白字字幕

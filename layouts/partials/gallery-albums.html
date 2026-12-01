@@ -1,0 +1,14 @@
+{{- /* Album cards. Context: a page collection of galleryKind=album pages. */ -}}
+<ul class="gallery-albums">
+  {{ range . }}
+  {{ $cover := index .Params.photos 0 }}
+  <li>
+    <a class="gallery-album" href="{{ .RelPermalink }}">
+      <span class="gallery-album__cover"><img src="{{ partial "remote-asset.html" (dict "path" $cover.src "variant" "thumb") }}" alt="{{ $cover.alt }}" loading="lazy" decoding="async"></span>
+      <span class="gallery-album__meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01" }}</time><span class="list-head__count">{{ len .Params.photos }} photos</span></span>
+      <span class="gallery-album__title">{{ .Title }}</span>
+      {{ with .Description }}<span class="gallery-album__desc">{{ . }}</span>{{ end }}
+    </a>
+  </li>
+  {{ end }}
+</ul>

@@ -1,13 +1,15 @@
-<section class="gallery-shell gallery-intro gallery-intro--compact" aria-labelledby="category-title">
-  <h1 id="category-title">Categories</h1>
-  <p>{{ .Description }}</p>
-</section>
-<nav class="gallery-shell gallery-category-list" aria-label="图库分类">
+{{ $albums := where (where site.RegularPages "Section" "gallery") "Params.galleryKind" "album" }}
+<div class="list-head">
+  <h1 class="page-title">{{ .Title | lower }}</h1>
+  <p class="list-head__meta">{{ with .Description }}<span>{{ . }}</span>{{ end }}<span class="list-head__count">{{ len .Pages }} categories</span></p>
+</div>
+<ul class="posts gallery-categories">
   {{ range .Pages.ByTitle }}
-    {{ $category := .Params.category }}
-    {{ $count := 0 }}
-    {{ range where site.RegularPages "Section" "gallery" }}{{ if and (eq .Params.galleryKind "album") (in .Params.categories $category) }}{{ $count = add $count 1 }}{{ end }}{{ end }}
-    <a class="gallery-category-card" href="{{ .RelPermalink }}"><span><strong>{{ .Title }}</strong><small>{{ .Description }}</small></span><span class="gallery-category-card__count">{{ $count }} albums</span></a>
+  {{ $category := .Params.category }}
+  {{ $count := 0 }}{{ range $albums }}{{ if in .Params.categories $category }}{{ $count = add $count 1 }}{{ end }}{{ end }}
+  <li class="post">
+    <span class="meta">{{ $count }} {{ cond (eq $count 1) "album" "albums" }}</span>
+    <span><a href="{{ .RelPermalink }}">#{{ $category }}</a>{{ with .Description }} <span class="gallery-categories__desc">{{ . }}</span>{{ end }}</span>
+  </li>
   {{ end }}
-</nav>
-<section class="gallery-shell gallery-home-link"><a href="{{ "/gallery/" | relURL }}"><span aria-hidden="true">&larr;</span> Back to albums</a></section>
+</ul>

@@ -1,8 +1,11 @@
-{{ define "main" }}
-<main>
+{{ define "back" }}
   {{ $back := "/" }}
   {{ with .CurrentSection }}{{ if and .RelPermalink (ne .RelPermalink $.RelPermalink) }}{{ $back = .RelPermalink }}{{ end }}{{ end }}
-  <a class="tui-back" href="{{ $back }}" aria-label="返回上一页 / go up"><span class="tui-back__cmd">cd ..</span><span class="tui-back__hint" aria-hidden="true"># 返回上一页</span></a>
+  <a class="tui-back" href="{{ $back }}" aria-label="返回上一页 / go up">cd ..</a>
+{{ end }}
+
+{{ define "main" }}
+<main>
   <article id="article" class="post" data-reading-progress>
     <div id="reading-progress" class="reading-progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <span class="reading-progress__value"></span>
@@ -11,9 +14,13 @@
     <div class="post-container">
       <!-- Main Content -->
       <div class="post-content">
-        <div class="title">
-          <h1 class="title">{{ .Title }}</h1>
-          <div class="meta">Posted on {{ .Date.Format "Jan 2, 2006" }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</div>
+        <div class="article-heading">
+          <h1>{{ .Title }}</h1>
+          <div class="article-heading__meta">
+            {{ with .CurrentSection }}{{ if not .IsHome }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+            {{ if .Draft }}<span class="draft-label">draft</span>{{ end }}
+          </div>
         </div>
         {{ if isset .Params "tldr" }}
         <div class="tldr">
@@ -64,6 +71,7 @@
   </article>
   <button class="back-to-top" type="button" aria-label="回到页面顶部" title="回到页面顶部"><span aria-hidden="true">$ ↑</span><span class="back-to-top__label">top</span></button>
   <script src="{{ "/assets/js/reading-progress.js" | relURL }}" defer></script>
+  <script src="{{ "/assets/js/shanshui.js" | relURL }}?v={{ readFile "static/assets/js/shanshui.js" | md5 | truncate 8 "" }}" defer></script>
   {{ if .Page.Store.Get "hasMermaid" }}
   <script src="{{ "/assets/js/vendor/mermaid.min.js" | relURL }}" defer></script>
   <script src="{{ "/assets/js/mermaid.js" | relURL }}" defer></script>

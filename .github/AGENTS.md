@@ -1,8 +1,8 @@
-# GitHub Automation Guide
+# GitHub Automation
 
-The workflow in workflows/hugo.yml is the production deployment path.
+`workflows/hugo.yml` is the production deploy: checkout, pinned Hugo extended,
+build go-change-lab (`npm ci`) into `static/go-change-lab/`, `hugo --gc
+--minify`, upload `public/`, deploy with the Pages actions.
 
-It must check out the repository, install the pinned Hugo extended version, build go-change-lab with npm ci, copy the result into static/go-change-lab/, build Hugo with --gc --minify, upload public/ as a Pages artifact, and deploy it with GitHub Pages actions.
-
-Keep permissions least-privilege and never add secrets to source files. Verify workflow changes with an equivalent local build where possible.
-
+Least-privilege permissions, no secrets in source. Verify changes with an
+equivalent local build.

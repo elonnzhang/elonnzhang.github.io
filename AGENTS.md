@@ -1,79 +1,62 @@
 # Repository Guide
 
-This repository is a Hugo static site with a terminal TUI visual language. GitHub Actions builds the site and deploys the generated public directory to GitHub Pages.
+Hugo site for jiabin.dev (also served at elonnzhang.github.io). GitHub Actions
+builds it and deploys `public/` to GitHub Pages. Visual design: DESIGN.md.
 
-## Theme architecture: archie base + TUI patch
+## Architecture: archie base + patch
 
-The site runs on the athul/archie theme as the base, with a thin TUI patch layered on top. Hugo gives project files priority over theme files, so "theme = base, project = patch" is the native model here.
+- `themes/archie/` is the vendored base (`theme: archie`). Don't edit it;
+  override from the project.
+- `layouts/` holds only overrides:
+  - `_default/baseof.html` shell; menu pages get no `cd ..`.
+  - `partials/head.html` masthead (prompt + space dropdown from
+    `data/site.yaml`, lowercase nav, `light/dark` text toggle) and the
+    script tags; `partials/footer.html` one-line colophon with ink/web links.
+  - `_default/single|list|term|terms|archive.html`; `index.html` is the home
+    cover with the NoLE cube from `assets/illustrations/nole.txt`.
+  - `_markup/`: mermaid figure, images (CDN via `partials/remote-asset.html`
+    when `params.remoteAssets.enabled`, lazy), table wrapper.
+  - `gallery/` + `partials/gallery-*`: gallery in the main shell. Photos go in
+    front matter `photos:`, not `images:` (Hugo's OpenGraph reads that).
+    `gallery.js` does justified rows (>720px) and the lightbox.
+  - shortcodes: `ann` (neat-annotations), `series-list`, `instagram`.
+- CSS, all via `params.customCSS` in this order: `chroma.css`,
+  `neat-annotations.css` (vendored, MIT), `tui-patch.css` (the whole visual
+  system).
+- `static/assets/js/`: `eink-init.js` (`params.customJS`); `eink-reader.js`,
+  `ascii-fx.js`, `space-switcher.js` (head.html); `nole-flow.js` (home);
+  `reading-progress.js`, `shanshui.js`, `mermaid*.js` (single.html).
+  Scripts that change often get an md5 `?v=` query in their tag.
+- The old full TUI theme is in git history (commit 2921f74). Port pieces as
+  patches; never restore it into `layouts/` wholesale.
 
-- themes/archie/ is the vendored base theme (layouts, CSS, fonts, JS). Prefer not to edit it; override from the project instead. It is enabled with `theme: archie` in hugo.yaml.
-- layouts/ holds only the TUI patch overrides, not a full theme. Each file overrides or supplements an archie template:
-  - partials/head.html overrides archie's masthead: the terminal prompt `elonnzhang@<space>$` where clicking `elonnzhang` goes home and clicking `@<space>$ ▾` opens a `<details>` space dropdown (data from data/site.yaml). Keeps archie's menu + dark-mode toggle and the `feathericon` template the footer needs.
-  - _default/single.html adds a `cd ..` back link and conditionally loads the mermaid runtime; _default/term.html, terms.html, and archive.html add the same `cd ..` link and use archie-style lists.
-  - _default/_markup/render-codeblock-mermaid.html renders ```mermaid fences as a fullscreen-capable figure.
-  - partials/pagedescription.html clamps the home body-fallback preview to 5 lines.
-  - gallery/* and partials/gallery-*, remote-asset.html are the self-contained gallery subsystem (its own chrome, unrelated to archie).
-  - shortcodes/ann.html wraps [neat-annotations](https://github.com/syabro/neat-annotations) for Markdown: `{{</* ann n amber "label" */>}}target{{</* /ann */>}}`.
-  - shortcodes/instagram.html keeps content that uses that shortcode building.
-- assets/css/tui-patch.css is the TUI style patch, loaded via archie's `params.customCSS`. It carries the prompt, `cd ..` link, mermaid, TOC docking, list spacing, paginator, scrollbar-gutter, annotation-spacing, and `--ann-font` (Patrick Hand + Ma Shan Zheng) rules.
-- assets/css/chroma.css is the class-based syntax-highlight stylesheet (Hugo Chroma tokens). Light = GitHub, dark = Monokai keyed off `html[data-theme]`. Loaded before tui-patch.css so E-Ink overrides still win.
-- assets/css/neat-annotations.css is the vendored neat-annotations stylesheet (MIT). Loaded before tui-patch.css.
-- static/assets/js/ holds patch scripts: space-switcher.js (close dropdown on outside-click/scroll/Esc), mermaid.js (official one-pass render), mermaid-fullscreen.js (fit-to-viewport overlay), plus the legacy TUI scripts.
-- tui-patch/layouts/ preserves the original full custom TUI theme (baseof, index, header, footer, seo, etc.). It is outside Hugo's watched dirs, so it is inert; keep it as reference for further patch work. Do not re-add these into layouts/ wholesale or they will override archie again.
+## Directories
 
-## Directory layout
-
-- content/ contains Markdown content and front matter.
-- assets/ contains resources processed by Hugo Pipes (the SCSS entry point and tui-patch.css).
-- static/ contains files copied unchanged to the published site.
-- data/ contains structured data used by templates (data/site.yaml drives the header space dropdown).
-- hugo.yaml contains the site configuration. The canonical domain is jiabin.dev.
-- go-change-lab/ is an independent Vite/React source project. Its build output is copied into static/go-change-lab/.
-- cloudflare/ contains the optional Worker for E-Ink request headers.
-- public/ is generated output. Never edit or commit it.
-
-Hugo sources are authoritative. The old Jekyll files and directories are migration leftovers; do not update both systems for the same change.
+`content/` Markdown · `assets/` Hugo Pipes · `static/` copied as is ·
+`data/` template data · `hugo.yaml` config · `go-change-lab/` Vite app built
+into `static/go-change-lab/` · `cloudflare/` optional E-Ink Worker ·
+`public/` generated, never edit or commit. Jekyll files are leftovers.
 
 ## Commands
 
-Run a Hugo production build with:
+    hugo --gc --minify --destination /tmp/elonnzhang-hugo-check   # check build
+    cd go-change-lab && npm ci && npm run build && cp -R dist/. ../static/go-change-lab/
 
-    hugo --gc --minify
+## Rules
 
-Build the interactive Go project with:
+- Preserve public URLs (e.g. `/raft`, `/gogc`); jiabin.dev stays canonical.
+- Nav comes from `menu.main`: home, blog, clippings, archive, about, tags.
+- Prompt `elonnzhang@<space>$`: one continuous underline (`.tui-prompt`).
+- E-Ink: `?eink=1` or an E-Ink UA turns it on, `?web=1` turns it off; styles
+  at the end of `tui-patch.css`. Keep content inside the paged box
+  `overflow: visible`. `/ink-reader` is not ported (its partial is in 2921f74).
+- Root-relative or Hugo-generated URLs for local assets; no secrets or local
+  paths.
 
-    cd go-change-lab && npm ci && npm run build
+## Verify
 
-Run a deployment-style local build with:
-
-    cd go-change-lab && npm ci && npm run build
-    cd ..
-    cp -R go-change-lab/dist/. static/go-change-lab/
-    hugo --gc --minify
-
-Use a temporary destination when checking output without changing public/:
-
-    hugo --gc --minify --destination /tmp/elonnzhang-hugo-check
-
-## Site rules
-
-- Preserve existing public URLs, especially short article URLs such as /raft and /gogc.
-- Keep jiabin.dev as the canonical URL while allowing elonnzhang.github.io to serve the same GitHub Pages site.
-- The Header prompt is `elonnzhang@<space>$` (rendered by the archie masthead override in layouts/partials/head.html). `<space>` reflects the active section; clicking `elonnzhang` goes home, clicking `@<space>$ ▾` opens the space dropdown. Keep the owner + `@space` underline continuous (one line via `.tui-prompt` with `text-decoration-skip-ink: none`).
-- The primary navigation is Home, Blog, Clippings, Archive, About, Tags, plus the dark-mode toggle. It comes from `menu.main` in hugo.yaml and stays right-aligned (archie's `header { justify-content: space-between }`).
-- Set the theme (light/dark) via archie's `params.mode: toggle`; the favicon via `params.favicon`.
-- E-Ink mode is currently NOT wired on the archie base. The original E-Ink system (eink-reader.js, space-transition, ink-reader page) lives with the preserved TUI in tui-patch/ and is inert. If E-Ink support is required again, re-port it as a patch (load the scripts from the archie <head> and re-add the ink-reader layout); do not assume ?eink=1 works today.
-- Use root-relative or Hugo-generated URLs for local assets.
-- Do not publish secrets, tokens, or local machine paths.
-
-## Verification
-
-After changing templates, styles, routes, or content:
-
-1. Run a Hugo production build.
-2. Check the changed page and at least one article in the generated output.
-3. When changing the header, TOC, mermaid, or page widths, check at both a wide (>=1360px, TOC docks right) and a narrow width.
-4. When touching mermaid, verify diagrams render (not empty), fit as an overview, and the fullscreen overlay opens and closes.
-5. Run git diff --check.
-6. tui-patch.css, chroma.css, and neat-annotations.css are loaded through archie's `params.customCSS`; confirm the fingerprinted files appear in the built <head>.
-
+1. Production build passes; fingerprinted CSS present in the built `<head>`.
+2. Check the changed page and one article, light and dark, at >=1360px and
+   narrow; for header/nav changes, every menu page (header must not move).
+3. Mermaid: renders, fits, fullscreen opens/closes. E-Ink: `?eink=1` pages.
+4. `git diff --check`.

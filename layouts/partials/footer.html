@@ -1,18 +1,15 @@
-<footer>
-  <div style="display:flex">
-    {{- range $index, $key := .Site.Params.Social -}}
-    {{- if hasPrefix $key.icon "simple:" -}}
-    <a class="soc" href="{{ $key.url }}" rel="me" title="{{ $key.name }}"><i class="si si-{{ substr $key.icon 7 }}"></i></a>
-    {{- else -}}
-    <a class="soc" href="{{ $key.url }}" rel="me" title="{{ $key.name }}">{{ template "feathericon" (dict "Icon" $key.icon "UseCDN" .Site.Params.useCDN) }}</a>
-    {{- end -}}
-    <a class="border"></a>
-    {{- end -}}
-  </div>
-  <div class="footer-info">
-    {{ dateFormat "2006" now }} {{ with .Site.Copyright }} {{ . }} | {{ end }} <a
-      href="https://github.com/athul/archie">Archie Theme</a> | Built with <a href="https://gohugo.io">Hugo</a><span class="eink-mode-entry"> | <a href="?eink=1" rel="nofollow" aria-label="进入墨水屏模式">INK MODE</a></span><span class="eink-web-mode-entry"> | <a href="?web=1" data-eink-native="true" data-web-mode-link="true" rel="nofollow" aria-label="返回普通网页模式">WEB MODE</a></span>
-  </div>
+<footer class="colophon">
+  <span class="colophon__line">© {{ dateFormat "2006" now }} {{ site.Params.owner | default .Site.Title }}</span>
+  <nav class="colophon__links" aria-label="站外链接 / elsewhere">
+    {{- range .Site.Params.Social }}
+    <a href="{{ .url }}" rel="me">{{ lower .name }}</a>
+    {{- end }}
+    {{- with .Site.Home.OutputFormats.Get "rss" }}
+    <a href="{{ .RelPermalink }}">rss</a>
+    {{- end }}
+    <span class="eink-mode-entry"><a href="?eink=1" rel="nofollow" aria-label="进入墨水屏模式">ink</a></span><span class="eink-web-mode-entry"><a href="?web=1" data-eink-native="true" data-web-mode-link="true" rel="nofollow" aria-label="返回普通网页模式">web</a></span>
+  </nav>
+  <span class="colophon__built">built with <a href="https://gohugo.io">hugo</a> · <a href="https://github.com/athul/archie">archie</a></span>
 </footer>
 {{ if not hugo.IsServer }}
 {{ template "_internal/google_analytics.html" . }}

@@ -53,8 +53,8 @@ params:
   owner: elonnzhang
   authorEmail: elonnzhang@gmail.com
   description: BLOG / engineering notes on Go, systems, databases and AI tools.
-  siteTagline: Systems, code, and things worth understanding.
-  subtitle: Systems, code, and things worth understanding.
+  siteTagline:
+  subtitle: No-Limit Elegance, No-Limit Edition.
   customDomain: jiabin.dev
   defaultDomain: elonnzhang.github.io
   remoteAssets:

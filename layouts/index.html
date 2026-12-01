@@ -1,58 +1,63 @@
-<!doctype html>
-<html>
-  {{ partial "header.html" . }}
-  <body>
-    <div class="content">
-      {{ partial "head.html" . }}
-      <div></div>
-
-      <main class="list">
-        <div class="site-description">
-          {{- if isset .Site.Params "subtitle" -}}
-          <p>{{ .Site.Params.Subtitle | .Page.RenderString }}</p>
-          {{- end -}}
-        </div>
-        <center>
-          <span class="ann ann-nw ann-green" data-note="I Want">自由</span>
-          <span class="ann ann-se ann-amber" data-note="I Hope">和谐</span>
-          <div>
-            <span>
-              <h3>很惭愧，就做了一点微小的工作。</h3>
-            </span>
-            <br>
-            <span>Contributed to some open source projects, including:</span>
-            <br>
-            <span class="ann ann-n ann-blue" data-note="Go database driver">go-mysql-driver/mysql</span>
-            <span class="ann ann-n ann-red" data-note="Go web framework">gogf/gf</span>
-            <span class="ann ann-n ann-green" style="--ann-label-max-width:var(--ann-label-max-width);--ann-text-y:20px"
-              data-note="WeChat ClawBot connector">fastclaw-ai/weclaw</span>
-            <span class="ann ann-n ann-black" data-note="A Terminal">tw93/Kaku</span>
-            <br>
-            <br>
-            Worked on some company projects, including:
-            <br>
-            <span class="ann ann-ne ann-red" data-note="incident on-call platform">incident.woa.com</span>
-            <span class="ann ann-n ann-blue" data-note="RDBMS platform">mdb.woa.com</span>
-            <span class="ann ann-n ann-gray" data-note="database operation api">dbmanager.woa.com/api</span>
-            <span class="ann ann-nw ann-red" style="--ann-label-max-width:var(--ann-label-max-width)"
-              data-note="All database platform for DBA">dba.baidu.com/mis</span>
-
-          </div>
-        </center>
-
-        <hr />
-        <br />
-        {{ $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections }} {{ $paginator := .Paginate (where
-        $pages "Params.hidden" "ne" true) }} {{ range $paginator.Pages }}
-        <section class="list-item">
-          <h1 class="title"><a href="{{ .RelPermalink }}">{{.Title}}</a></h1>
-          <time>{{ .Date.Format "Jan 2, 2006" }}{{ if .Draft }} <span class="draft-label">DRAFT</span> {{ end }}</time>
-          <br />{{ template "partials/pagedescription.html" . }}
-          <a class="readmore" href="{{ .RelPermalink }}">Read more ⟶</a>
-        </section>
-        {{ end }} {{ template "partials/paginator.html" . }}
-      </main>
-      {{ partial "footer.html" . }}
+{{ define "main" }}
+{{ $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{ $paginator := .Paginate (where $pages "Params.hidden" "ne" true) }}
+<main class="notebook-home">
+  {{ if eq $paginator.PageNumber 1 }}
+  <div class="notebook-cover">
+    <div class="notebook-cover__title">
+      <h1>{{ (site.Params.subtitle | default site.Title) | .RenderString }}</h1>
+      {{ with site.Params.description }}<p class="notebook-cover__lede">{{ . }}</p>{{ end }}
+      <p class="notebook-cover__stat"><span>{{ len $pages }}</span> notes · since {{ (index (where $pages "Date.Year" "gt" 1).ByDate 0).Date.Format "2006" }}</p>
     </div>
-  </body>
-</html>
+    <figure class="nole-ascii">
+      <pre role="img" aria-label="ASCII 立方体，顶面水波荡漾，左面 No，右面 LE。no Limits Elegante，倒读 ELon，优雅已开启。">{{ (resources.Get "illustrations/nole.txt").Content | chomp }}</pre>
+      <figcaption>No-Limit Edition</figcaption>
+    </figure>
+    <script src="{{ "/assets/js/nole-flow.js" | relURL }}" defer></script>
+  </div>
+
+  <details class="project-notes">
+    <summary><span>很惭愧，就做了一点微小的工作。</span><span class="project-notes__action">参与项目</span></summary>
+    <div class="project-notes__groups">
+      <section>
+        <h2>Contributed to some open source projects, including:</h2>
+        <dl>
+          <dt>go-mysql-driver/mysql: Go database driver</dt>
+          <dt>gogf/gf: Go web framework</dt>
+          <dt>fastclaw-ai/weclaw: WeChat ClawBot connector</dt>
+          <dt>tw93/Kaku: A Terminal</dt>
+        </dl>
+      </section>
+      <section>
+        <h2>Worked on some company projects, including:</h2>
+        <dl>
+          <dt>incident.woa.com: incident on-call platform</dt>
+          <dt>mdb.woa.com: RDBMS platform</dt>
+          <dt>dbmanager.woa.com/api: database operation api</dt>
+          <dt>dba.baidu.com/mis: All database platform for DBA</dt>
+        </dl>
+      </section>
+    </div>
+  </details>
+  {{ end }}
+
+  <div class="notebook-index">
+    {{ if eq $paginator.PageNumber 1 }}<h2>Recent</h2>{{ else }}<h1>近期文章 <span class="notebook-index__page">p.{{ $paginator.PageNumber }}</span></h1>{{ end }}
+    {{ with site.GetPage "/archive" }}<a href="{{ .RelPermalink }}">archive <span aria-hidden="true">→</span></a>{{ end }}
+  </div>
+  {{ range $paginator.Pages }}
+  <article class="notebook-entry">
+    <div class="notebook-entry__meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+      {{ with .CurrentSection }}<a href="{{ .RelPermalink }}">{{ lower .LinkTitle }}</a>{{ end }}
+      {{ if .Draft }}<span class="draft-label">draft</span>{{ end }}
+    </div>
+    <div>
+      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{ partial "pagedescription.html" . }}
+    </div>
+  </article>
+  {{ end }}
+  {{ partial "paginator.html" . }}
+</main>
+{{ end }}
