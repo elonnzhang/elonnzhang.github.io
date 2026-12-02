@@ -33,7 +33,7 @@
         <div class="post-tags">
           {{ if ne .Type "page" }}
           {{ if gt .Params.tags 0 }}
-          <nav class="nav tags">
+          <nav class="nav" aria-label="标签 / tags">
             <ul class="tags">
               {{ range .Params.tags }}
               <li><a href="{{ "/tags/" | relLangURL }}{{ . | urlize }}/">{{ . }}</a></li>

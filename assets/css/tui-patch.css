@@ -992,6 +992,10 @@ html[data-theme="dark"] table tr:nth-child(even) { background: none; }
 
 .post-tags { margin-block-start: 3rem; }
 
+/* The theme sets `nav { display: flex }`; as a flex item the tag list shrank
+   to its text and drew a second dotted rule under the full-width one. */
+.post-tags > nav { display: block; }
+
 .tags {
   display: flex;
   flex-wrap: wrap;

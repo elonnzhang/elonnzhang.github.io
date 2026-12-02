@@ -1,5 +1,9 @@
 {{- $src := .Destination -}}
-{{- /* Obsidian vault root is the repo root, so it links /static/...; Hugo serves static/ at / */ -}}
+{{- /* Obsidian vault root is the repo root, so it links static/... or /static/...;
+       Hugo serves static/ at / */ -}}
+{{- if hasPrefix $src "static/" -}}
+{{- $src = printf "/%s" $src -}}
+{{- end -}}
 {{- if hasPrefix $src "/static/" -}}
 {{- $src = strings.TrimPrefix "/static" $src -}}
 {{- end -}}

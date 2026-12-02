@@ -10,8 +10,10 @@ description:
 ---
 
 
+magpie 这个项目一出来, 就非常喜欢, 小巧精致.
 
- [elonnzhang](https://github.com/elonnzhang) No. 0003 号 contributors
+--------
+[elonnzhang](https://github.com/elonnzhang) No. 0003 号 contributors
 
 **Account Whisperer** · Credited in 6 releases of magpie, since v0.1.9.
 
