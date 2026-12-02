@@ -1,7 +1,8 @@
 ---
 title: Go heap 包笔记
 date: 2025-08-14
-categories: golang
+tags:
+  - golang
 slug: golang-heap
 ---
 

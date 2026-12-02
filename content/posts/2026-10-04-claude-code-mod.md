@@ -4,9 +4,6 @@ date: 2026-10-04
 tags:
   - agent
   - ai
-categories:
-  - agent
-  - ai
   - claude
 draft: true
 slug: claude-code-mods

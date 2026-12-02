@@ -17,7 +17,6 @@ permalinks:
   clippings: /clippings/:slug
   code-space: /code-space/:slug
 taxonomies:
-  category: categories
   tag: tags
 markup:
   goldmark:

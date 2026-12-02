@@ -1,7 +1,8 @@
 ---
 title: Go 代码规范
 date: 2025-12-31
-categories: golang
+tags:
+  - golang
 slug: go-stander
 ---
 

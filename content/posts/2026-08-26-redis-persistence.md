@@ -1,7 +1,7 @@
 ---
 title: Redis 持久化 - AOF & RDB
 date: 2026-08-26
-categories:
+tags:
   - redis
 draft: false
 slug: page-url

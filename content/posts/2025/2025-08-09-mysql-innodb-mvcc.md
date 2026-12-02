@@ -1,7 +1,8 @@
 ---
 title: MySQL InnoDB MVCC 原理
 date: 2025-08-09
-categories: database
+tags:
+  - database
 slug: mysql-innodb-mvcc
 ---
 

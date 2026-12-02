@@ -1,7 +1,8 @@
 ---
 title: Go GMP 调度模型
 date: 2025-08-14
-categories: golang
+tags:
+  - golang
 slug: golang-gmp
 ---
 

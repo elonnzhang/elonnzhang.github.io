@@ -1,7 +1,8 @@
 ---
 title: TypeScript 入门
 date: 2025-12-31
-categories: frontend
+tags:
+  - frontend
 slug: typescript-introduce
 ---
 

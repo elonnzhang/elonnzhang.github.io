@@ -1,7 +1,8 @@
 ---
 title: CodeBuddy Prompt
 date: 2025-09-07
-categories: prompt
+tags:
+  - prompt
 slug: codebuddy-prompt
 ---
 

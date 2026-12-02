@@ -1,7 +1,8 @@
 ---
 title: 分布式数据库与云原生数据库的区别
 date: 2025-01-11
-categories: database
+tags:
+  - database
 slug: distribute-vs-cloud-native
 ---
 

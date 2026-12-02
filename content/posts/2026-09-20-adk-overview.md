@@ -1,10 +1,6 @@
 ---
 title: Agent Development Kit (ADK) · 01 - Overview
 date: 2026-09-20
-categories:
-  - agent
-  - ai
-  - golang
 tags:
   - agent
   - ai

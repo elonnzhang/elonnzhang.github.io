@@ -5,8 +5,6 @@ tags:
   - agent
   - ai
   - golang
-categories:
-  - agent
 draft: false
 slug: adk-server
 series: adk

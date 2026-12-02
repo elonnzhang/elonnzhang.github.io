@@ -1,7 +1,8 @@
 ---
 title: 灵茶山艾府：基础算法笔记
 date: 2025-08-19
-categories: algorithm
+tags:
+  - algorithm
 slug: endlesschen-leetcode
 ---
 

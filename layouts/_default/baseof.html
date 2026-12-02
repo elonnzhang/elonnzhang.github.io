@@ -12,6 +12,8 @@
     </div>
     <div class="content{{ if .IsHome }} site-width{{ end }}">
       {{ block "main" . }}{{ end }}
+    </div>
+    <div class="site-width">
       {{ partial "footer.html" . }}
     </div>
   </body>

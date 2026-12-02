@@ -3,8 +3,6 @@ title: VSCode Remote SSH 问题排查
 date: 2026-10-10
 tags:
   - vscode
-categories:
-  - vscode
 draft: false
 slug: fix-vscode-ssh
 series:
@@ -14,7 +12,7 @@ toc: false
 ---
 一台开发机可以正常 SSH 登录，VS Code 的 Remote-SSH 却始终无法建立开发会话。问题不一定在网络或账号：SSH 登录成功之后，VS Code 还要在远端安装并启动 **VS Code Server**。这一步有自己的系统依赖。
 
-本文记录一次实际排查：宿主机运行 CentOS 7，内核为 **4.14**，glibc 为 **2.21**。我们最终让本机 VS Code 通过 SSH 连接远端 Docker daemon，再直接进入开发容器。文末也说明为什么给宿主机补新版 glibc sysroot 只能算临时方案，以及容器对旧内核的限制。
+本文记录一次实际排查：宿主机运行 CentOS 7，内核为 **4.14**，glibc 为 **2.21**。我最终让本机 VS Code 通过 SSH 连接远端 Docker daemon，再直接进入开发容器。文末也说明为什么给宿主机补新版 glibc sysroot 只能算临时方案，以及容器对旧内核的限制。
 
 ## SSH 连通，为什么 Remote-SSH 仍然失败？
 
@@ -33,7 +31,7 @@ VS Code 当前的 Linux 远程开发文档列出的通用要求包括：**内核
 | Docker 开发容器 | 容器内 | 用较新的容器用户态提供 glibc、开发工具与项目依赖 | 容器共享宿主机内核；旧内核仍可能导致兼容问题 |
 | 宿主机 glibc sysroot | 宿主机上，使用额外提供的动态库 | 尝试让 Server 使用新版 glibc | 官方标注为不受支持的技术性绕行；不能升级内核 |
 
-我们选择第一条：项目本来就有容器开发环境，VS Code 可以直接连接容器，避免把新版运行库注入宿主机的 VS Code Server 启动流程。
+我选择第一条：项目本来就有容器开发环境，VS Code 可以直接连接容器，避免把新版运行库注入宿主机的 VS Code Server 启动流程。
 
 ## 实际连接路径：SSH 仍然在场
 
@@ -94,13 +92,13 @@ VS Code 的官方 FAQ 给出旧 Linux 的一种技术性绕行：准备满足要
 
 ## 连接成功之后的另一个问题：扩展网络
 
-VS Code 能进入容器，不代表容器内所有扩展都能访问互联网。这次 Copilot Chat 在容器里请求 GitHub token 时连接超时，出现 **“Language Model unavailable”**；本机 Mac 可以访问 GitHub。我们在 VS Code 用户设置里尝试以 `remote.extensionKind` 将 `GitHub.copilot-chat` 指定为 `ui`，让它优先运行在本机扩展宿主。**这项设置已写入，但当时尚未通过重载远端窗口验证实际运行位置和聊天是否恢复**，不能把它写成已完成的网络修复。
+VS Code 能进入容器，不代表容器内所有扩展都能访问互联网。这次 Copilot Chat 在容器里请求 GitHub token 时连接超时，出现 **“Language Model unavailable”**；本机 Mac 可以访问 GitHub。我在 VS Code 用户设置里尝试以 `remote.extensionKind` 将 `GitHub.copilot-chat` 指定为 `ui`，让它优先运行在本机扩展宿主。**这项设置已写入，但当时尚未通过重载远端窗口验证实际运行位置和聊天是否恢复**，不能把它写成已完成的网络修复。
 
 这也提醒我们分开排查三段连接：本机到远端 Docker daemon、本机 VS Code 到容器内 VS Code Server，以及扩展运行位置到其外部服务。第一段可用，不能推导出第三段可用。
 
 ## 小结
 
-本例的直接原因是：**SSH 负责登录，Remote-SSH 还必须在宿主机启动 VS Code Server**；旧版 CentOS 的系统条件不满足当前文档门槛。Docker context 让 Dev Containers 通过 SSH 管理远端容器，并把 VS Code Server 的运行位置移到较新的容器用户态。这条路径解决了我们优先面对的 glibc 与开发环境问题，同时保留了一项必须清楚写出的限制：容器无法升级宿主机的 4.14 内核，实际兼容性仍需验证。
+本例的直接原因是：**SSH 负责登录，Remote-SSH 还必须在宿主机启动 VS Code Server**；旧版 CentOS 的系统条件不满足当前文档门槛。Docker context 让 Dev Containers 通过 SSH 管理远端容器，并把 VS Code Server 的运行位置移到较新的容器用户态。这条路径解决了我优先面对的 glibc 与开发环境问题，同时保留了一项必须清楚写出的限制：容器无法升级宿主机的 4.14 内核，实际兼容性仍需验证。
 
 参考资料：
 

@@ -5,10 +5,6 @@ tags:
   - agent
   - ai
   - golang
-categories:
-  - agent
-  - ai
-  - golang
 draft: false
 slug: adk-runner
 series: adk

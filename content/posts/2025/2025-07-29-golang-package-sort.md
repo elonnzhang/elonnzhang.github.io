@@ -1,7 +1,8 @@
 ---
 title: Go sort 包笔记
 date: 2025-07-29
-categories: golang
+tags:
+  - golang
 slug: golang-package-sort
 ---
 

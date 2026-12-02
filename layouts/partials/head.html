@@ -39,7 +39,6 @@
 {{- else if eq .RelPermalink "/clippings/" }}{{ $current = "clippings" }}
 {{- else if eq .RelPermalink "/code-space/" }}{{ $current = "code-space" }}
 {{- else if hasPrefix .RelPermalink "/tags" }}{{ $current = "tags" }}
-{{- else if hasPrefix .RelPermalink "/categories" }}{{ $current = "categories" }}
 {{- else if eq .Section "posts" }}{{ $current = "blog" }}
 {{- else if eq .Section "clippings" }}{{ $current = "clippings" }}
 {{- else if eq .Section "code-space" }}{{ $current = "code-space" }}

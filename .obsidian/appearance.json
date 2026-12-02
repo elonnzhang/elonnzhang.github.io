@@ -1,8 +1,11 @@
 {
   "cssTheme": "Baseline",
   "textFontFamily": "LXGW WenKai",
-  "interfaceFontFamily": "TencentSans",
-  "translucency": true,
+  "interfaceFontFamily": "BerkeleyMono Nerd Font,TencentSans",
+  "translucency": false,
   "monospaceFontFamily": "FiraCode Nerd Font",
-  "baseFontSize": 18
+  "baseFontSize": 18,
+  "showRibbon": true,
+  "accentColor": "#45bf7a",
+  "theme": "moonstone"
 }

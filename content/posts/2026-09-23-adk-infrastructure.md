@@ -1,10 +1,6 @@
 ---
 title: Agent Development Kit (ADK) · 20 - Auth、Telemetry 与 Platform
 date: 2026-09-23
-categories:
-  - agent
-  - ai
-  - golang
 tags:
   - agent
   - ai

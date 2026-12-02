@@ -1,13 +1,11 @@
 ---
 title: ADK-Go 源码阅读系列
 date: 2026-09-19
-categories:
-  - agent
-  - ai
-  - golang
 tags:
   - agent
   - adk
+  - ai
+  - golang
 draft: false
 toc: true
 slug: adk

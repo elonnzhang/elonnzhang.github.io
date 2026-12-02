@@ -1,7 +1,7 @@
 ---
 title: 从 Jekyll 到 Hugo：重构我的终端风格博客
 date: 2026-08-30
-categories:
+tags:
   - hugo
   - blog
 slug: hugo-update-blog

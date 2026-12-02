@@ -1,7 +1,8 @@
 ---
 title: "Go database/sql 连接池源码阅读"
 date:   2025-01-11
-categories: golang
+tags:
+  - golang
 slug: go-databases-sql
 ---
 

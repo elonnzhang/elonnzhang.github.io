@@ -215,6 +215,16 @@ html[data-theme="dark"] a:focus-visible {
 
 .content { margin-block-end: 0; }
 
+/* Sticky footer: on short pages .content takes the spare height, so the
+   colophon sits at the bottom of the window instead of mid-screen. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+.content { flex: 1 0 auto; }
+
 /* --- masthead: elonnzhang@<space>$ ▌ ------------------------------------- */
 
 .masthead,
@@ -1470,12 +1480,13 @@ html.has-tide[data-theme="dark"] footer.colophon { border-block-start: 0; paddin
     letter-spacing: .3em;
   }
   /* 流水 is stamped in the bottom-right corner, verse above it, like a
-     painting's inscription; a paper ground keeps it clear of the lake. */
+     painting's inscription; a paper ground keeps it clear of the lake. It
+     sits just above the back-to-top chip, which shares that corner. */
   .shanshui--right .shanshui__mark {
     top: auto;
     left: auto;
     right: 1.25rem;
-    bottom: 1.25rem;
+    bottom: calc(1.25rem + var(--chip-h) + .75rem);
     flex-direction: column-reverse;
     padding: .4rem .3rem;
     background: var(--paper);

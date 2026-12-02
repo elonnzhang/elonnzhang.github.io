@@ -1,10 +1,8 @@
 ---
 title: <TODO>
 date: 2026-01-01
-categories:
-  - draft
 tags:
- - draft
+  - draft
 draft: true
 toc: true
 slug: page-url

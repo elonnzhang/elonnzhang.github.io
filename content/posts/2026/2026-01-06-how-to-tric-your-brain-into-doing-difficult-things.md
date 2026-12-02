@@ -1,7 +1,8 @@
 ---
 title: 如何欺骗你的大脑去完成困难的事情
 date: 2026-01-06
-categories: productivity
+tags:
+  - productivity
 slug: how-to-trick-your-brain
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Attention 背后的数学：Q、K、V 白话详解
 date: 2026-08-31
-categories:
+tags:
   - llm
   - ai
 slug: attention-qkv

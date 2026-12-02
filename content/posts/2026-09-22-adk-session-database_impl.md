@@ -1,8 +1,6 @@
 ---
 title: Agent Development Kit (ADK) · 12 - Session Database
 date: 2026-09-22
-categories:
-  - agent
 tags:
   - agent
   - ai
