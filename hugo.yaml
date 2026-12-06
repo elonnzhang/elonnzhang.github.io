@@ -89,3 +89,6 @@ menu:
 services:
   rss:
     limit: 20
+privacy:
+  x:
+    sample: true

@@ -1192,8 +1192,8 @@ pre.mermaid:not([data-processed="true"]) {
   .mermaid-overlay__content { padding: 8px; }
 }
 
-/* Collapsed TOC launcher and back-to-top share one chip height. */
-:root { --chip-h: 2.25rem; }
+/* Collapsed TOC launcher and back-to-top share one chip height and right edge. */
+:root { --chip-h: 2.25rem; --chip-edge: 1.25rem; }
 
 /* --- TOC: a floating launcher; docks in the right margin when there's room - */
 
@@ -1203,8 +1203,8 @@ html[data-theme="dark"] .toc {
   position: fixed;
   z-index: 75;
   top: 5.5rem;
-  right: .75rem;
-  width: min(280px, calc(100vw - 1.5rem));
+  right: var(--chip-edge);
+  width: min(280px, calc(100vw - 2 * var(--chip-edge)));
   max-width: 280px;
   max-height: calc(100vh - 8rem);
   margin: 0;
@@ -1259,10 +1259,12 @@ html[data-theme="dark"] .toc.is-collapsed {
   align-items: center;
   box-sizing: border-box;
   block-size: var(--chip-h);
-  padding: 0 1ch;
+  padding: 0 1.25ch;
 }
 
 .toc.is-collapsed .toc__header { margin: 0; }
+/* Same padding and inner gap as .back-to-top, so the stacked chips match in width. */
+.toc.is-collapsed .toc__toggle-label { margin-inline-end: 1ch; }
 
 .toc.is-collapsed .toc__content,
 .toc.is-collapsed .toc__header > strong { display: none; }
@@ -1297,7 +1299,7 @@ html[data-theme="dark"] .toc a:focus-visible { color: var(--paper); }
   .toc,
   html[data-theme="dark"] .toc {
     top: 7.5rem;
-    right: 1.75rem;
+    right: var(--chip-edge);
     width: 240px;
     max-width: 240px;
     max-height: calc(100vh - 10rem);
@@ -1344,7 +1346,7 @@ html[data-theme="dark"] .toc a:focus-visible { color: var(--paper); }
 .back-to-top {
   position: fixed;
   z-index: 70;
-  right: 1.25rem;
+  right: var(--chip-edge);
   bottom: 1.25rem;
   display: flex;
   gap: 1ch;
@@ -1489,7 +1491,7 @@ html.has-tide[data-theme="dark"] footer.colophon { border-block-start: 0; paddin
   .shanshui--right .shanshui__mark {
     top: auto;
     left: auto;
-    right: 1.25rem;
+    right: var(--chip-edge);
     bottom: calc(1.25rem + var(--chip-h) + .75rem);
     flex-direction: column-reverse;
     padding: .4rem .3rem;
