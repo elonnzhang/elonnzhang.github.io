@@ -72,6 +72,9 @@
   <button class="back-to-top" type="button" aria-label="回到页面顶部" title="回到页面顶部"><span aria-hidden="true">$ ↑</span><span class="back-to-top__label">top</span></button>
   <script src="{{ "/assets/js/reading-progress.js" | relURL }}" defer></script>
   <script src="{{ "/assets/js/shanshui.js" | relURL }}?v={{ readFile "static/assets/js/shanshui.js" | md5 | truncate 8 "" }}" defer></script>
+  {{ if .HasShortcode "embed" }}
+  <script src="{{ "/assets/js/interactive-embed.js" | relURL }}?v={{ readFile "static/assets/js/interactive-embed.js" | md5 | truncate 8 "" }}" defer></script>
+  {{ end }}
   {{ if .Page.Store.Get "hasMermaid" }}
   <script src="{{ "/assets/js/vendor/mermaid.min.js" | relURL }}" defer></script>
   <script src="{{ "/assets/js/mermaid.js" | relURL }}" defer></script>

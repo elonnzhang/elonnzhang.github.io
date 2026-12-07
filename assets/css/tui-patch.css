@@ -860,6 +860,10 @@ html[data-theme="dark"] .article-heading__meta a { color: var(--muted); }
 .body h3 { font-size: 1.0667rem; margin-block: 2.25rem .75rem; }
 .body :is(h4, h5, h6) { font-size: 1rem; margin-block: 1.75rem .6rem; }
 .body :is(h1, h2, h3, h4, h5, h6) { line-height: 1.5; }
+.post-content .body :is(h1, h2, h3, h4, h5, h6)::before,
+html[data-theme="dark"] .post-content .body :is(h1, h2, h3, h4, h5, h6)::before {
+  content: none;
+}
 .body strong { color: var(--ink); font-weight: 600; }
 
 /* Lists: a muted dash instead of archie's red asterisk. */
@@ -1055,6 +1059,71 @@ html[data-theme="dark"] .tags a {
   color: var(--muted);
   font-size: .8667rem;
   line-height: 1.7;
+}
+
+/* --- interactive documents ----------------------------------------------- */
+
+.interactive-embed {
+  display: block;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1100px, calc(100vw - 3rem));
+  max-width: none;
+  max-inline-size: none;
+  margin: 1.75rem 0;
+  padding: 0;
+}
+
+.interactive-embed__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 2ch;
+  margin-block-end: .5rem;
+  font-size: .8667rem;
+}
+
+.interactive-embed__hint { color: var(--muted); }
+
+.interactive-embed__hint,
+.interactive-embed__viewport { display: none; }
+.interactive-embed--ready .interactive-embed__hint { display: inline; }
+.interactive-embed--ready .interactive-embed__viewport { display: block; }
+
+.interactive-embed__viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-block: 1px dotted var(--rule);
+}
+
+.interactive-embed__viewport:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.interactive-embed__frame {
+  display: block;
+  width: 100%;
+  min-width: 1000px;
+  height: var(--embed-height);
+  border: 0;
+  color-scheme: light;
+}
+
+.interactive-embed--svg .interactive-embed__frame {
+  height: auto;
+  aspect-ratio: var(--embed-ratio);
+}
+
+.interactive-embed__fallback { display: block; }
+.interactive-embed--ready .interactive-embed__fallback { display: none; }
+
+@media print {
+  .interactive-embed { left: auto; transform: none; width: auto; }
+  .interactive-embed .interactive-embed__viewport,
+  .interactive-embed .interactive-embed__hint { display: none; }
+  .interactive-embed .interactive-embed__fallback { display: block; }
 }
 
 /* --- mermaid ------------------------------------------------------------- */
@@ -1504,7 +1573,8 @@ html.has-tide[data-theme="dark"] footer.colophon { border-block-start: 0; paddin
   html.has-shanshui-toc[data-theme="dark"] .toc { max-height: calc(100vh - 7.5rem - 14rem); }
 
   /* Breakout diagrams cover the landscape instead of showing it through. */
-  html.has-shanshui .mermaid-figure { z-index: 2; background: var(--paper); }
+  html.has-shanshui .mermaid-figure,
+html.has-shanshui .interactive-embed { z-index: 2; background: var(--paper); }
 }
 
 /* --- footer -------------------------------------------------------------- */
@@ -1919,6 +1989,11 @@ html.eink .gallery-item__caption,
 html.eink .gallery-lightbox {
   display: none !important;
 }
+
+html.eink .interactive-embed { left: auto; transform: none; width: auto; }
+html.eink .interactive-embed__viewport,
+html.eink .interactive-embed__hint { display: none; }
+html.eink .interactive-embed__fallback { display: block; }
 
 html.eink .space-switcher[open] > .space-switcher__menu { display: none !important; }
 

@@ -1,0 +1,38 @@
+{{- $src := .Get "src" -}}
+{{- $title := .Get "title" -}}
+{{- $width := int (.Get "width" | default 1200) -}}
+{{- $height := int (.Get "height" | default 900) -}}
+{{- $ext := lower (path.Ext $src) -}}
+{{- $url := "" -}}
+{{- if or (not $src) (not $title) (le $width 0) (le $height 0) -}}
+  {{- errorf "embed requires src, title and positive dimensions: %s" .Position -}}
+{{- else if not (in (slice ".svg" ".html") $ext) -}}
+  {{- errorf "embed supports local SVG and HTML files only: %s" .Position -}}
+{{- else if hasPrefix $src "assets/" -}}
+  {{- with resources.Get (strings.TrimPrefix "assets/" $src) -}}
+    {{- $url = .RelPermalink -}}
+  {{- else -}}
+    {{- errorf "embed asset not found: %s (%s)" $src .Position -}}
+  {{- end -}}
+{{- else if or (hasPrefix $src "static/") (hasPrefix $src "/assets/") -}}
+  {{- $staticPath := strings.TrimPrefix "static/" (strings.TrimPrefix "/" $src) -}}
+  {{- if fileExists (printf "static/%s" $staticPath) -}}
+    {{- $url = relURL (printf "/%s" $staticPath) -}}
+  {{- else -}}
+    {{- errorf "embed static file not found: %s (%s)" $src .Position -}}
+  {{- end -}}
+{{- else -}}
+  {{- errorf "embed src must start with assets/, static/ or /assets/: %s" .Position -}}
+{{- end -}}
+{{- with $url -}}
+<figure class="interactive-embed{{ if eq $ext ".svg" }} interactive-embed--svg{{ end }}" style="--embed-ratio: {{ $width }} / {{ $height }}; --embed-height: {{ $height }}px;">
+  <figcaption class="interactive-embed__caption">
+    <span>{{ $title }}</span>
+    <span class="interactive-embed__hint">直接在图内操作，窄屏可横向滚动。</span>
+  </figcaption>
+  <div class="interactive-embed__viewport" role="region" aria-label="{{ $title }}，可横向滚动" tabindex="0">
+    <iframe class="interactive-embed__frame" data-src="{{ . }}" title="{{ $title }}" width="{{ $width }}" height="{{ $height }}" loading="lazy" sandbox="allow-scripts"></iframe>
+  </div>
+  <p class="interactive-embed__fallback">交互演示需要 JavaScript 和 Web 模式，原理说明见正文。</p>
+</figure>
+{{- end -}}
