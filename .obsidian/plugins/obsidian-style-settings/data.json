@@ -17,7 +17,6 @@
   "baseline-style@@font-text-override": "Inter",
   "baseline-style@@metadata-style": "metadata-cupertino",
   "baseline-style@@callouts-style": "callouts-tactile",
-  "baseline-style@@code-style": "code-tactile",
   "baseline-style@@checkbox-radius": "100px",
   "baseline-style@@color-red@@dark": "#BD8183",
   "baseline-style@@color-red@@light": "#B4637A",
