@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindsight 记忆的一生：Retain · Observation · Recall · Reflect</title>
+<style>
+:root{
+  --paper:#f5f0e6; --grid:#ece5d6; --card:#fffdf8; --ink:#1d2433; --muted:#7b7465; --line:#d4cab5;
+  --warn:#c0392b; --ok:#13806f;
+  --accent:#e2572e;
+  --serif:"Iowan Old Style","Songti SC","Source Han Serif SC",Georgia,serif;
+  --mono:"SF Mono",Menlo,"PingFang SC",monospace;
+}
+body[data-ch="0"]{--accent:#e2572e}
+body[data-ch="1"]{--accent:#13806f}
+body[data-ch="2"]{--accent:#2f5fb3}
+body[data-ch="3"]{--accent:#8a3c8f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif)}
+body{
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;min-height:100vh;padding:26px 26px 76px;
+}
+.wrap{max-width:1220px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font-size:30px;line-height:1.2}
+h1 small{display:block;font:12px var(--mono);letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.tabs{display:flex;gap:0;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.tab{font:13px var(--mono);padding:9px 14px;border:0;border-right:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:.25s}
+.tab:last-child{border-right:0}
+.tab b{display:block;font:700 14px var(--serif)}
+.tab.on{background:var(--accent);color:#fff}
+.stage{background:rgba(255,253,248,.9);border:1.5px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.chHead{display:flex;align-items:baseline;gap:14px;padding:12px 20px;border-bottom:1.5px dashed var(--line)}
+.chHead .k{font:700 12px var(--mono);color:#fff;background:var(--accent);padding:3px 9px;border-radius:999px;letter-spacing:1px}
+.chHead .d{font-size:15px;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+.caption{border-top:1.5px solid var(--ink);display:grid;grid-template-columns:96px minmax(0,1fr);min-height:104px}
+.num{font:700 30px var(--mono);display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1.5px dashed var(--line);color:var(--accent)}
+.num span{font:11px var(--mono);color:var(--muted)}
+.txt{padding:16px 22px;font-size:17.5px;line-height:1.65}
+.txt .en{display:block;font:12px/1.5 var(--mono);color:var(--muted);margin-top:5px}
+.controls{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{font:14px var(--mono);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.dots{display:flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+.dot{width:24px;height:8px;border-radius:4px;background:var(--line);border:0;padding:0;cursor:pointer;transition:.3s}
+.dot.on{background:var(--accent);width:40px}
+.dot.done{background:#bdb29a}
+.note{margin-top:14px;font:12px/1.7 var(--mono);color:var(--muted)}
+
+/* svg */
+.frame{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:6 5}
+.frameLbl{font:700 14px var(--mono);fill:var(--ink);letter-spacing:.5px}
+.frameBg{fill:var(--card)}
+.node{transition:opacity .45s}
+.node rect{fill:var(--card);stroke:var(--ink);stroke-width:1.3;transition:fill .45s,stroke .45s,stroke-width .45s}
+.node .t{font:700 14px var(--serif);fill:var(--ink)}
+.node .s{font:11.5px var(--mono);fill:var(--muted)}
+.node .s.new{fill:var(--accent);font-weight:700}
+.node .s.bad{fill:var(--warn);font-weight:700}
+.node .s.ok{fill:var(--ok);font-weight:700}
+.node .s.h{fill:var(--ink);font-weight:700}
+.node.dim{opacity:.36}
+.node.on rect{stroke:var(--accent);stroke-width:2.5;fill:color-mix(in srgb,var(--accent) 7%,#fffdf8)}
+.node.warn rect{stroke:var(--warn);stroke-width:2.6;fill:#fdeae5}
+.node.good rect{stroke:var(--ok);stroke-width:2.5;fill:#e7f4f0}
+.node.warn{animation:shake .45s 2}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.edge{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 5;opacity:.7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.pulse{fill:var(--accent)}
+.badge rect{fill:var(--ok)}
+.badge text{font:700 12px var(--mono);fill:#fff}
+@media print{
+  body{padding:8px}
+  .controls,.note,.tabs{display:none}
+  .stage{box-shadow:none}
+  @page{size:landscape}
+}
+@media (prefers-reduced-motion:reduce){.edge{animation:none}.node.warn{animation:none}}
+</style>
+</head>
+<body data-ch="0">
+<div class="wrap">
+<header>
+  <h1><small>Hindsight · memory lifecycle</small>一条记忆的一生</h1>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<div class="stage">
+  <div class="chHead"><span class="k" id="chK"></span><span class="d" id="chD"></span></div>
+  <svg id="svg" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="caption">
+    <div class="num"><div id="num">1</div><span id="of">/ 8</span></div>
+    <div class="txt" id="txt"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="prev">‹ 上一步</button>
+  <button class="btn" id="play">❚❚ 暂停</button>
+  <button class="btn" id="next">下一步 ›</button>
+  <button class="btn" id="speed">1×</button>
+  <div class="dots" id="dots"></div>
+</div>
+<p class="note">根据 hindsight.ai 文档的 Retain、Observations、Recall、Reflect 四页重新绘制。第 1 章的例句、抽取结果和实体消歧来自 Retain 页面的动画；第 2 章 React → Vue 的例子来自 Observations 页面；公式与参数（RRF k=60、前 300 候选重排、boost 幅度、max_tokens 4096、最多 10 轮）来自 Recall / Reflect 页面。第 1 章第 8 步、第 3、4 章中的具体命中结果和回答是为演示编的示例。快捷键：← → 切换步骤，空格键播放或暂停，1–4 跳转章节。</p>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+/* ============ CHAPTERS ============ */
+const CH=[
+/* ---------------- 1 RETAIN ---------------- */
+{k:"① retain()",name:"Retain",zh:"存储",desc:"把一段话变成结构化、可检索的记忆",
+ frames:[{x:15,y:44,w:1170,h:262,l:"Retain pipeline"},{x:15,y:340,w:1170,h:286,l:"Memory Bank 记忆库"}],
+ nodes:{
+  input:{x:30,y:66,w:226,h:222,t:"retain()  content + context",s:[]},
+  chunk:{x:272,y:66,w:196,h:222,t:"Chunking 分块",s:["split long content"]},
+  extract:{x:484,y:66,w:252,h:222,t:"LLM extraction 抽取",s:["what · when · where · who · why"]},
+  resolve:{x:752,y:66,w:212,h:222,t:"Entity resolution",s:["one name, one entity"]},
+  embed:{x:980,y:66,w:192,h:222,t:"Embed & link",s:["vectors + connections"]},
+  docs:{x:30,y:362,w:196,h:246,t:"Documents 文档",s:[]},
+  chunks:{x:242,y:362,w:226,h:246,t:"Chunks 文本块",s:[]},
+  facts:{x:484,y:362,w:280,h:246,t:"Facts 事实",s:["world · experience"]},
+  entities:{x:780,y:362,w:184,h:246,t:"Entities 实体",s:[]},
+  links:{x:980,y:362,w:192,h:246,t:"Links 关联",s:[]},
+ },
+ steps:[
+  {on:["input"],edges:[],
+   set:{input:["content","+“Alice Chen worked 80-","+hour weeks and burned","+out, so she moved to the","+Zurich office in June","+2024.”","context","+Bob is talking about his team","timestamp","+Jan 10, 2025"]},
+   zh:"智能体调用 retain()，送进来三样东西：原文 content、说明谁在说话的 context，以及时间戳。",
+   en:"content + context + timestamp go into retain()."},
+  {on:["chunk","docs","chunks"],edges:[["input","chunk"],["chunk","chunks"],["input","docs"]],
+   set:{chunk:["split long content","","+1 chunk","+内容不长，无需切分"],docs:["+notes-2025-01-10","+Jan 10, 2025"],chunks:["+#1 “Alice Chen worked","+80-hour weeks and","+burned out…”"]},
+   zh:"原文先作为文档整体保存；过长的内容会被切成多个块，这段话很短，只有 1 块。",
+   en:"The document is stored; long content is split into chunks."},
+  {on:["extract"],edges:[["chunk","extract"]],
+   set:{extract:["what · when · where · who · why","","+What: Alice moved to","+      the Zurich office","+When: June 2024","+Where: Zurich","+Who:  Alice Chen","+Why:  she burned out"]},
+   zh:"LLM 把这段话拆成五个维度：做了什么、什么时候、在哪、是谁、为什么。“为什么”也被保留下来，以后才能回答 Why 类问题。",
+   en:"LLM extraction captures what · when · where · who · why."},
+  {on:["extract","facts"],edges:[["extract","facts"]],
+   set:{facts:["world · experience","","+world  Alice Chen moved to","+  the Zurich office","+  occurred: Jun 2024","+  mentioned: Jan 10, 2025","+world  Alice worked 80-h","+  weeks and burned out","","说话人是 Bob，不是智能体","→ 归为 world，不是 experience"]},
+   zh:"抽取结果写成事实。因为 context 写明是 Bob 在说，所以都是 world 事实。每条事实记两种时间：事情发生在 2024 年 6 月，得知于 2025 年 1 月 10 日。",
+   en:"Typed facts, with both 'when it happened' and 'when you learned it'."},
+  {on:["resolve","entities"],edges:[["extract","resolve"],["resolve","entities"],["facts","entities"]],
+   set:{resolve:["one name, one entity","","+“Alice Chen”","+  not in the bank yet","+  → new","+“Zurich office”","+  not in the bank yet","+  → new"],entities:["+Alice Chen","+Zurich office","","+← 2 facts point here"]},
+   zh:"实体消歧：库里还没有 “Alice Chen” 和 “Zurich office”，于是各新建一个实体。实体只存一次，每条提到它的事实都指向它。",
+   en:"Entities are stored once, and every fact that mentions them points to them."},
+  {on:["embed","links"],edges:[["resolve","embed"],["embed","links"],["facts","links"]],
+   set:{embed:["vectors + connections","","+embeddings ×2","+4 kinds of links"],links:["+entity   Alice Chen","+time     Jun 2024","+meaning  kNN neighbours","+causal   80-h weeks","+  → burned out","+  → moved to Zurich"]},
+   zh:"为事实生成向量，并建立四种连接：实体、时间、语义和因果。“工作 80 小时 → 倦怠 → 调去苏黎世” 被记成因果链。",
+   en:"Knowledge graph: entity, temporal, semantic and causal links."},
+  {on:["input","docs","chunks","facts","entities","links"],edges:[],badge:{x:150,y:56,t:"stored ✓"},
+   set:{},
+   zh:"retain() 立即返回，智能体不用等。文档、文本块、事实、实体和关联都已入库；观察整合会在后台异步启动（见第 2 章）。",
+   en:"retain() returns immediately; consolidation runs in the background."},
+  {on:["input","resolve"],good:["entities"],edges:[["input","resolve"],["resolve","entities"]],
+   set:{input:["content","+“Alice says the Zurich","+office is much calmer.”","context","+Bob is talking about his team","timestamp","+Mar 2, 2025"],
+        resolve:["one name, one entity","","*“Alice” ≈ “Alice Chen”","*  模糊名称匹配","*+ 与 Zurich office 共现","*→ 同一个人，不新建"],
+        entities:["Alice Chen","*  aka “Alice”","Zurich office","","*← 3 facts point here"]},
+   zh:"同一个人，换了个名字：新消息里只写了 “Alice”。名字相近，又和 Zurich office 一起出现，所以被并入已有的 Alice Chen，不再新建实体。",
+   en:"Same person, new name: fuzzy name match + co-occurrence → one entity."},
+ ]},
+/* ---------------- 2 OBSERVATION ---------------- */
+{k:"② consolidation",name:"Observation",zh:"观察整合",desc:"后台把零散事实归纳成有证据、有历史的信念",
+ frames:[{x:15,y:44,w:330,h:582,l:"Facts 新事实（来自 retain）"},{x:365,y:44,w:400,h:582,l:"Hindsight Worker 后台整合"},{x:785,y:44,w:400,h:582,l:"Observation 观察"}],
+ nodes:{
+  f1:{x:30,y:66,w:300,h:104,t:"Week 1",s:["“User says they love React”"]},
+  f2:{x:30,y:186,w:300,h:104,t:"Week 2",s:["“User praises React’s","  component model”"]},
+  f3:{x:30,y:306,w:300,h:118,t:"Week 3",s:["“User says they’ve switched","  to Vue and won’t use","  React anymore”"]},
+  f4:{x:30,y:440,w:300,h:168,t:"Later 稍后",s:["a newer fact lands…","but is not consolidated yet"]},
+  w1:{x:380,y:66,w:370,h:96,t:"1  Compare 比对",s:["new fact vs existing observations"]},
+  w2:{x:380,y:176,w:370,h:96,t:"2  Detect 发现模式 / 冲突",s:["related facts grouped"]},
+  w3:{x:380,y:286,w:370,h:96,t:"3  Create / refine 新建或修正",s:["never blindly overwrite"]},
+  w4:{x:380,y:396,w:370,h:96,t:"4  Track evidence 记录证据",s:["quotes + proof count"]},
+  dedup:{x:380,y:506,w:370,h:102,t:"Near-duplicate check 去重",s:["cosine ≥ 0.97 → merge or keep"]},
+  obs:{x:800,y:66,w:370,h:236,t:"Current belief 当前信念",s:["(none yet)"]},
+  hist:{x:800,y:316,w:370,h:166,t:"History 演变历史",s:[]},
+  fresh:{x:800,y:496,w:370,h:112,t:"Freshness 新鲜度",s:["fresh ✓"]},
+ },
+ steps:[
+  {on:["f1","w1"],edges:[["f1","w1"]],
+   set:{w1:["new fact vs existing observations","","+找不到相关观察"]},
+   zh:"retain() 一返回，后台工作进程就接手新事实，先拿它和库里已有的观察逐条比对。",
+   en:"After retain() completes, each new fact is compared against existing observations."},
+  {on:["w3","w4","obs"],edges:[["w1","w3"],["w3","obs"],["w4","obs"]],
+   set:{obs:["+“User prefers React for","+  frontend development”","","proof count  +1","evidence  “love React”"],w3:["never blindly overwrite","","+→ create new observation"],w4:["quotes + proof count","","+1 supporting fact"]},
+   zh:"没有可合并的观察，于是新建一条，并附上支撑它的原话和证据数（proof count = 1）。",
+   en:"No match → a new observation, grounded in its source fact."},
+  {on:["f2","w1","w3","w4","obs","hist"],edges:[["f2","w1"],["w1","w3"],["w3","obs"]],
+   set:{w3:["never blindly overwrite","","+→ refine existing"],w4:["quotes + proof count","","+2 supporting facts"],
+        obs:["+“User is enthusiastic about","+  React, particularly its","+  component model”","","proof count  +2"],hist:["v1  prefers React"]},
+   zh:"第 2 周的新事实是在补充原有信念，于是修正这条观察而不是另起一条，证据数变成 2，旧版本进入历史。",
+   en:"Refined, not overwritten: evidence strengthens the observation."},
+  {on:["f3","w1","w2"],warn:["obs","w2"],edges:[["f3","w1"],["w1","w2"],["w2","obs"]],
+   set:{w2:["related facts grouped","","!conflict detected","!“switched to Vue” vs","!“enthusiastic about React”"]},
+   zh:"第 3 周：用户说已经改用 Vue。整合引擎发现它和现有观察冲突。",
+   en:"Detects the conflict — new fact contradicts existing observation."},
+  {on:["w3","w4","hist"],good:["obs"],edges:[["w2","w3"],["w3","obs"],["w4","obs"]],
+   set:{w2:["related facts grouped","","*conflict → reconcile"],w3:["never blindly overwrite","","*→ preserve history"],w4:["quotes + proof count","","*3 supporting facts"],
+        obs:["*“User was previously a React","*  enthusiast who appreciated","*  its component model, but","*  has now switched to Vue","*  and no longer uses React”","","proof count  3"],
+        hist:["v1  prefers React","v2  enthusiastic about React","*v3  React → switched to Vue"]},
+   zh:"不是简单改成 “用户喜欢 Vue”，而是把前因后果都写进去：以前很喜欢 React，现在主动换成了 Vue。智能体因此不会再推 React 教程。",
+   en:"Preserves history and synthesises a richer, nuanced observation."},
+  {on:["dedup","obs"],edges:[["w3","dedup"],["dedup","obs"]],
+   set:{dedup:["cosine ≥ 0.97 → merge or keep","","+与最相似的观察比较","+合并：两份证据合到一起","+保留：数字/否定/实体不同"]},
+   zh:"每次新建或修正后，还会和最相似的观察比一下。余弦相似度达到 0.97 时，再细读两条全文，决定合并还是分开保留。",
+   en:"Near-duplicate reconciliation runs whenever an observation is created or updated."},
+  {on:["f4","obs"],warn:["fresh"],edges:[["f4","fresh"]],
+   set:{f4:["a newer fact lands…","but is not consolidated yet","","+等待后台整合"],fresh:["!stale 已过时","!reflect 会先拿原始事实核对","!  再决定是否采信"]},
+   zh:"如果有新记忆入库但还没整合，相关观察会被标记为 stale；reflect 用到它时，会先回到原始事实核对一遍。",
+   en:"Freshness-aware: stale observations are verified against raw facts."},
+ ]},
+/* ---------------- 3 RECALL ---------------- */
+{k:"③ recall()",name:"Recall",zh:"检索",desc:"四路并行搜索 → 融合 → 重排 → 按 token 预算截取",
+ frames:[{x:15,y:44,w:265,h:582,l:"Your agent"},{x:295,y:44,w:280,h:582,l:"4 strategies · parallel"},{x:590,y:44,w:595,h:582,l:"Fuse · rank · budget"}],
+ nodes:{
+  q:{x:30,y:66,w:235,h:180,t:"Query 查询",s:[]},
+  params:{x:30,y:262,w:235,h:170,t:"Parameters 参数",s:["max_tokens  4096","budget      mid","types       all"]},
+  out:{x:30,y:448,w:235,h:160,t:"Results 返回结果",s:[]},
+  sem:{x:310,y:66,w:250,h:126,t:"Semantic 语义",s:["by meaning"]},
+  kw:{x:310,y:204,w:250,h:126,t:"Keyword · BM25",s:["exact words"]},
+  gr:{x:310,y:342,w:250,h:126,t:"Graph 图",s:["via entities"]},
+  tm:{x:310,y:480,w:250,h:128,t:"Temporal 时间",s:["by time"]},
+  rrf:{x:606,y:66,w:270,h:200,t:"① RRF fusion 排名融合",s:["score = Σ 1 / (60 + rank)"]},
+  ce:{x:606,y:282,w:270,h:150,t:"② Cross-encoder 重排",s:["query + memory, read together"]},
+  boost:{x:606,y:448,w:270,h:160,t:"③ Boosts 加权",s:["final = CE × recency","        × temporal × proof"]},
+  budget:{x:892,y:66,w:278,h:542,t:"④ Token budget 预算",s:["pack top-down until full"]},
+ },
+ steps:[
+  {on:["q","params"],edges:[],
+   set:{q:["+“Why did Alice move","+  to Zurich?”"]},
+   zh:"智能体调用 recall()。它要的不是 “前 k 条”，而是 “给我最多 4096 个 token 的相关记忆”。budget 控制搜得多深。",
+   en:"Agents budget in tokens, not result counts."},
+  {on:["sem","kw","gr","tm","q"],edges:[["q","sem"],["q","kw"],["q","gr"],["q","tm"]],
+   set:{sem:["by meaning","","+#1 burned out after 80-h","+#2 moved to Zurich office"],kw:["exact words","","+#1 moved to Zurich office","+   (“Alice”, “Zurich”)"],gr:["via entities","","+#1 Alice Chen → Zurich","+#2 → causal: burned out"],tm:["by time","","查询里没有时间词","→ 这一路不贡献结果"]},
+   zh:"四种搜索并行执行：语义看含义，关键词抓专有名词，图沿实体和因果链走，时间搜索在查询带时间词时才生效。",
+   en:"Semantic, keyword, graph and temporal run in parallel."},
+  {on:["rrf"],edges:[["sem","rrf"],["kw","rrf"],["gr","rrf"]],
+   set:{rrf:["score = Σ 1 / (60 + rank)","","+moved to Zurich","+  1/62 + 1/61 + 1/61 = .049","+burned out","+  1/61 + 1/62      = .032","","多路都认可的记忆排得更高"]},
+   zh:"按排名而不是分数融合（RRF，k = 60）。各路的分数尺度没法直接比，只看名次就公平了；被多路同时找到的记忆胜出。",
+   en:"Fused by rank, not score — consensus wins."},
+  {on:["ce"],edges:[["rrf","ce"]],
+   set:{ce:["query + memory, read together","","+取 RRF 前 300 条候选","+逐对打分 → sigmoid → [0,1]"]},
+   zh:"取前 300 个候选，交给交叉编码器。它把查询和每条记忆放在一起读，能识别出 “只是碰巧撞上关键词” 的假阳性。",
+   en:"Top 300 candidates are re-ranked by a cross-encoder."},
+  {on:["boost"],edges:[["ce","boost"]],
+   set:{boost:["final = CE × recency","        × temporal × proof","","+recency       ±10%","+temporal      ±10%","+proof count   ±5%"]},
+   zh:"再乘上三个温和的加权：越新越好、越贴近查询时间窗越好、观察的证据越多越好。最多只能把分数推高约 27% 或压低约 23%，不会盖过相关性。",
+   en:"Multiplicative boosts nudge the ranking without overriding relevance."},
+  {on:["budget","out"],edges:[["boost","budget"],["budget","out"]],
+   set:{budget:["pack top-down until full","","+████████████░░  4096","","+✓ moved to Zurich office","+✓ burned out (80-h weeks)","+✓ obs: Alice relocated","+  for wellbeing","","太长的跳过，继续塞下一条","一条都放不下时仍返回第 1 条","","可选 include_chunks=True","→ 附带原文块"],
+        out:["+3 memories","+≈ fits 4096 tokens","","不含 LLM 推理，只是记忆"]},
+   zh:"按最终分数从高到低往预算里装，装满为止。太长的那条会被跳过，后面短的照样能装进去。返回的是记忆本身，不是答案。",
+   en:"Cut to a token budget, not a top-k. recall returns memories."},
+ ]},
+/* ---------------- 4 REFLECT ---------------- */
+{k:"④ reflect()",name:"Reflect",zh:"反思",desc:"带着记忆库的个性，跑一个最多 10 轮的智能体循环",
+ frames:[{x:15,y:44,w:280,h:582,l:"Request & bank config"},{x:310,y:44,w:580,h:582,l:"Agentic loop 智能体循环 · ≤ 10 rounds"},{x:905,y:44,w:280,h:582,l:"Answer"}],
+ nodes:{
+  q:{x:30,y:66,w:250,h:150,t:"Question 问题",s:[]},
+  cfg:{x:30,y:232,w:250,h:376,t:"Bank config 记忆库配置",s:["Mission     使命","Directives  硬规则","Disposition 性格 1–5"]},
+  agent:{x:326,y:240,w:240,h:170,t:"Reflect agent",s:["round 0 / 10"]},
+  mm:{x:600,y:66,w:276,h:118,t:"search_mental_models",s:["priority 1 · curated summaries"]},
+  ob:{x:600,y:198,w:276,h:118,t:"search_observations",s:["priority 2 · consolidated"]},
+  rc:{x:600,y:330,w:276,h:118,t:"recall",s:["priority 3 · raw facts"]},
+  ex:{x:600,y:462,w:276,h:146,t:"expand",s:["more context for a memory"]},
+  ans:{x:920,y:66,w:250,h:380,t:"done → answer",s:[]},
+  guard:{x:920,y:462,w:250,h:146,t:"Guardrails 护栏",s:["must retrieve before answering","cite only retrieved IDs"]},
+ },
+ steps:[
+  {on:["q","cfg","agent"],edges:[["q","agent"],["cfg","agent"]],
+   set:{q:["+“How has Alice been","+  doing since the move?”"],cfg:["Mission     使命","+ “I help a manager keep","+   track of their team.”","Directives  硬规则","+ “Never share health","+   details outside HR.”","Disposition 性格 1–5","+ skepticism  3","+ literalism  2","+ empathy     5"]},
+   zh:"reflect() 不只是检索，它返回一个答案。答案会被记忆库的配置塑造：使命决定关注什么，硬规则绝不能破，性格（怀疑、字面、共情各 1–5 分）决定怎么解读证据。",
+   en:"Mission, directives and disposition shape reflect — not recall."},
+  {on:["agent","mm"],edges:[["agent","mm"]],
+   set:{agent:["+round 1 / 10"],mm:["priority 1 · curated summaries","","+没有匹配的心智模型"]},
+   zh:"第 1 轮：先查心智模型，也就是你为常问问题预先整理好的摘要。这里没有现成的，继续往下找。",
+   en:"Checks mental models first."},
+  {on:["agent","ob"],warn:["ob"],edges:[["agent","ob"]],
+   set:{agent:["+round 2 / 10"],ob:["priority 2 · consolidated","","!obs: relocated to Zurich","!  for wellbeing — stale"]},
+   zh:"第 2 轮：查观察，找到一条相关信念，但它被标记为 stale（有新事实还没整合进来），不能直接采信。",
+   en:"Observations next; stale ones must be verified."},
+  {on:["agent","rc","ex"],good:["ob"],edges:[["agent","rc"],["agent","ex"],["rc","ob"]],
+   set:{agent:["+round 3–4 / 10"],rc:["priority 3 · raw facts","","*burned out (80-h weeks)","*moved to Zurich (Jun 2024)","*“Zurich office is calmer”"],ex:["more context for a memory","","*→ 原文块 #1","*“Alice Chen worked 80-hour","*  weeks and burned out…”"],ob:["priority 2 · consolidated","","*verified against raw facts ✓"]},
+   zh:"第 3–4 轮：回到原始事实核对，必要时用 expand 拿回原文块。证据核实后，那条观察才被使用。",
+   en:"Raw facts are ground truth; expand fetches source chunks."},
+  {on:["agent","ans","guard"],edges:[["agent","ans"],["guard","ans"]],
+   set:{agent:["*round 5 / 10 → done"],guard:["must retrieve before answering","cite only retrieved IDs","","*✓ 4 memories retrieved","*✓ 3 IDs cited, all valid"],
+        ans:["+“Alice moved to the Zurich","+ office in June 2024 after a","+ stretch of 80-hour weeks,","+ and more recently said the","+ office is much calmer —","+ the move seems to be","+ helping.”","","*based_on","*  fact · moved to Zurich","*  fact · Zurich is calmer","*  obs  · relocated (verified)"]},
+   zh:"证据够了，调用 done 给出答案，附上引用。护栏保证两点：没检索到东西不能作答；只能引用真正检索到的 ID。",
+   en:"Answers with citations; only IDs it actually retrieved can be cited."},
+  {on:["cfg","ans"],edges:[["cfg","ans"]],
+   set:{cfg:["Mission     使命","  “I help a manager keep","    track of their team.”","Directives  硬规则","  “Never share health","    details outside HR.”","Disposition 性格 1–5","+ skepticism  5  ← 换个库","+ literalism  4","+ empathy     2"],
+        ans:["*同一个问题，换一个","*高怀疑、低共情的记忆库：","","+“She relocated in June","+ 2024. One comment says","+ the office is calmer;","+ that’s thin evidence for","+ a trend.”","","recall 的结果完全一样，","只有 reflect 的解读不同"]},
+   zh:"同一批记忆、同一个问题，换一个性格不同的记忆库，答案的侧重就不同。这就是 recall 和 reflect 的分工：recall 谁来问都返回同样的记忆，reflect 才带个性。",
+   en:"These shape reflect only. recall returns the same memories whoever is asking."},
+ ]},
+];
+
+/* ============ ENGINE ============ */
+const svg=document.getElementById("svg");
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+let ci=0,si=0,G={},edgeLayer,pulseLayer,badgeLayer,pulses=[];
+
+function build(){
+  svg.innerHTML="";G={};
+  const ch=CH[ci];
+  ch.frames.forEach(f=>{
+    el("rect",{x:f.x,y:f.y,width:f.w,height:f.h,rx:14,class:"frame"});
+    const t=el("text",{x:f.x+14,y:f.y-9,class:"frameLbl"});t.textContent=f.l;
+  });
+  edgeLayer=el("g",{});const nodeLayer=el("g",{});pulseLayer=el("g",{});badgeLayer=el("g",{});
+  for(const id in ch.nodes){
+    const n=ch.nodes[id];const g=el("g",{class:"node"},nodeLayer);
+    el("rect",{x:n.x,y:n.y,width:n.w,height:n.h,rx:9},g);
+    const t=el("text",{x:n.x+13,y:n.y+23,class:"t"},g);t.textContent=n.t;
+    G[id]={g,sg:el("g",{},g)};
+  }
+}
+function setSub(id,lines){
+  const n=CH[ci].nodes[id],sg=G[id].sg;sg.innerHTML="";
+  const maxLines=Math.floor((n.h-36)/16);
+  lines.slice(0,maxLines).forEach((ln,i)=>{
+    let cls="s";const c=ln[0];
+    if(c==="+"){cls+=" new";ln=ln.slice(1)}else if(c==="!"){cls+=" bad";ln=ln.slice(1)}else if(c==="*"){cls+=" ok";ln=ln.slice(1)}
+    const t=el("text",{x:n.x+13,y:n.y+44+i*16,class:cls},sg);t.textContent=ln;
+  });
+}
+function anchor(a,b){
+  const ac={x:a.x+a.w/2,y:a.y+a.h/2},bc={x:b.x+b.w/2,y:b.y+b.h/2},dx=bc.x-ac.x,dy=bc.y-ac.y;
+  const overlapX=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+  if(overlapX<20){
+    const sx=dx>0?a.x+a.w:a.x,ex=dx>0?b.x:b.x+b.w;
+    const sy=Math.max(a.y+14,Math.min(a.y+a.h-14,bc.y)),ey=Math.max(b.y+14,Math.min(b.y+b.h-14,ac.y));
+    const y1=Math.abs(sy-ey)<a.h?sy:ac.y,y2=Math.abs(sy-ey)<a.h?ey:bc.y;
+    const mx=(sx+ex)/2;return `M${sx},${y1} C${mx},${y1} ${mx},${y2} ${ex},${y2}`;
+  }
+  const sy=dy>0?a.y+a.h:a.y,ey=dy>0?b.y:b.y+b.h;
+  const x=(Math.max(a.x,b.x)+Math.min(a.x+a.w,b.x+b.w))/2;
+  return `M${x},${sy} L${x},${ey}`;
+}
+function stateAt(k){
+  const ch=CH[ci],s={};
+  for(const id in ch.nodes)s[id]=ch.nodes[id].s.slice();
+  for(let j=0;j<=k;j++){
+    for(const id in ch.steps[j].set){
+      s[id]=ch.steps[j].set[id].slice();
+      if(j<k && !(id in ch.steps[k].set))s[id]=s[id].map(l=>/^[+!]/.test(l)?l.slice(1):l);
+    }
+  }
+  return s;
+}
+const dotsEl=document.getElementById("dots"),tabsEl=document.getElementById("tabs");
+CH.forEach((c,i)=>{const b=document.createElement("button");b.className="tab";b.innerHTML="<b>"+c.name+" "+c.zh+"</b>"+c.k;b.onclick=()=>goCh(i,0);tabsEl.appendChild(b)});
+function goCh(c,s){
+  ci=(c+CH.length)%CH.length;document.body.dataset.ch=ci;build();
+  dotsEl.innerHTML="";
+  CH[ci].steps.forEach((_,k)=>{const d=document.createElement("button");d.className="dot";d.title="第 "+(k+1)+" 步";d.onclick=()=>go(k);dotsEl.appendChild(d)});
+  [...tabsEl.children].forEach((t,k)=>t.classList.toggle("on",k===ci));
+  document.getElementById("chK").textContent=CH[ci].k;
+  document.getElementById("chD").textContent=CH[ci].desc;
+  go(s<0?CH[ci].steps.length-1:s);
+}
+let stepStart=performance.now(),playing=true,speed=1;
+function go(k){
+  const ch=CH[ci];si=k;stepStart=performance.now();
+  const st=ch.steps[si],state=stateAt(si);
+  for(const id in ch.nodes){
+    setSub(id,state[id]);
+    const on=st.on.includes(id),w=(st.warn||[]).includes(id),g=(st.good||[]).includes(id);
+    G[id].g.setAttribute("class","node"+(on||w||g?"":" dim")+(w?" warn":g?" good":on?" on":""));
+  }
+  edgeLayer.innerHTML="";pulseLayer.innerHTML="";badgeLayer.innerHTML="";pulses=[];
+  st.edges.forEach(([a,b],i)=>{
+    const p=el("path",{d:anchor(ch.nodes[a],ch.nodes[b]),class:"edge"},edgeLayer);
+    pulses.push({p,c:el("circle",{r:5.5,class:"pulse"},pulseLayer),len:p.getTotalLength(),off:i*0.2});
+  });
+  if(st.badge){const g=el("g",{class:"badge"},badgeLayer);el("rect",{x:st.badge.x-6,y:st.badge.y-15,width:st.badge.t.length*8+12,height:22,rx:11},g);const t=el("text",{x:st.badge.x,y:st.badge.y},g);t.textContent=st.badge.t}
+  document.getElementById("num").textContent=si+1;
+  document.getElementById("of").textContent="/ "+ch.steps.length;
+  document.getElementById("txt").innerHTML=st.zh+'<span class="en">'+st.en+'</span>';
+  [...dotsEl.children].forEach((d,j)=>{d.classList.toggle("on",j===si);d.classList.toggle("done",j<si)});
+}
+function next(){si+1<CH[ci].steps.length?go(si+1):goCh(ci+1,0)}
+function prev(){si>0?go(si-1):goCh(ci-1,-1)}
+const STEP_MS=5200;
+function tick(now){
+  const t0=(now-stepStart)*speed;
+  pulses.forEach(({p,c,len,off})=>{const t=((t0/1400)+off)%1;const pt=p.getPointAtLength(t*len);c.setAttribute("cx",pt.x);c.setAttribute("cy",pt.y);c.setAttribute("opacity",Math.sin(t*Math.PI).toFixed(2))});
+  if(playing&&t0>STEP_MS)next();
+  requestAnimationFrame(tick);
+}
+const playBtn=document.getElementById("play");
+function setPlay(v){playing=v;playBtn.textContent=v?"❚❚ 暂停":"▶ 播放";if(v)stepStart=performance.now()}
+playBtn.onclick=()=>setPlay(!playing);
+document.getElementById("next").onclick=next;
+document.getElementById("prev").onclick=prev;
+const speeds=[1,1.5,2,0.5];
+document.getElementById("speed").onclick=e=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];e.target.textContent=speed+"×"};
+addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();
+  else if(e.key===" "){e.preventDefault();setPlay(!playing)}
+  else if(["1","2","3","4"].includes(e.key))goCh(+e.key-1,0);
+});
+goCh(0,0);requestAnimationFrame(tick);
+</script>
+</body>
+</html>
