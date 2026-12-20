@@ -2,7 +2,7 @@
 title: "2027 年，AI 的 10 倍加速"
 source: "https://x.com/eladgil/status/2133665154470683001"
 author:
-  - "[[@eladgil]]"
+  - "Elad Gil"
 published: 2026-12-18
 created: 2026-12-20
 description: "Elad Gil 对 2027 年的预测清单：理解缺口与部署缺口、99%/1%/0.0001% 的三层分化、agentic swarm、为 30 年安全欠债买单、垂直整合的生物制药，以及「突然什么都行了」的 S 曲线叠加。"
