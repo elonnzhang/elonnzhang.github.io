@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg" viewBox="0 0 1260 1020" width="100%" height="100%" lang="zh-CN" aria-labelledby="title desc" class="">
+<title id="title">Hindsight 记忆系统架构 · 可交互动画</title>
+<desc id="desc">10 步展示 retain、后台整合、recall 和 reflect。使用底部按钮或左右方向键切换，空格播放暂停。请直接在浏览器中打开此 SVG 以启用交互。</desc>
+<style><![CDATA[
+:root{--paper:#f3eee3;--ink:#1c2836;--muted:#7a7366;--accent:#e0502b;--teal:#17786a;--warn:#c0392b;--line:#cfc6b2;--serif:"Iowan Old Style","Songti SC",Georgia,serif;--mono:"SF Mono",Menlo,"PingFang SC",monospace}
+text{font-family:var(--serif);fill:var(--ink)}
+.control,.op,.dot{cursor:pointer;outline:none}
+.control rect,.op rect,.dot rect{fill:#fffdf7;stroke:var(--ink);stroke-width:1.5}
+.control text,.op text,.dot text{font:14px var(--mono);pointer-events:none}
+.control:hover rect,.control:focus rect,.dot.on rect,.op.on rect{fill:var(--ink)}
+.control:hover text,.control:focus text,.dot.on text,.op.on text{fill:var(--paper)}
+[role=button]:focus rect{stroke:var(--accent);stroke-width:3}
+.op.bg.on rect{fill:var(--teal);stroke:var(--teal)}
+.captionZh{font:18px var(--serif)}.captionEn{font:12.5px var(--mono);fill:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.edge{animation:flow 1s linear infinite}}
+.paused .edge{animation-play-state:paused}
+
+.frame{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5}
+.frameLbl{font:700 15px var(--mono);fill:var(--ink);letter-spacing:1px}
+.grpLbl{font:11px var(--mono);fill:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.node{transition:opacity .5s}
+.node rect{fill:#fffdf7;stroke:var(--ink);stroke-width:1.3;transition:fill .5s,stroke .5s,stroke-width .5s}
+.node .t{font:700 14px var(--serif);fill:var(--ink)}
+.node .s{font:11.5px var(--mono);fill:var(--muted)}
+.node .s.new{fill:var(--accent);font-weight:700}
+.node .s.ok{fill:var(--teal);font-weight:700}
+.node .s.bad{fill:var(--warn);font-weight:700}
+.node.dim{opacity:.38}
+.node.on rect{fill:#fff4e8;stroke:var(--accent);stroke-width:2.4}
+.node.warn rect{fill:#fde9e4;stroke:var(--warn);stroke-width:2.6;}
+.node.good rect{fill:#e6f3ef;stroke:var(--teal);stroke-width:2.4}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.edge{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-dasharray:5 5;opacity:.75;}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.pulse{fill:var(--accent)}
+.badge{font:700 13px var(--mono);fill:var(--teal)}
+
+]]></style>
+<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ebe4d4"/></pattern></defs>
+<rect width="1260" height="1020" fill="#f3eee3"/><rect width="1260" height="1020" fill="url(#grid)"/>
+<text x="30" y="32" style="font:12px var(--mono);fill:var(--muted);letter-spacing:2px">HINDSIGHT · ARCHITECTURE DEEP DIVE</text>
+<text x="30" y="72" style="font:bold 30px var(--serif)">记忆系统架构，一步一步动起来</text>
+<rect x="36" y="111" width="1200" height="799" rx="14" fill="#1c2836"/>
+<rect x="30" y="105" width="1200" height="799" rx="14" fill="#fffdf7" stroke="#1c2836" stroke-width="1.5"/>
+<g id="diagram" transform="translate(30,105)"><rect x="305" y="80" width="240" height="455" rx="14" class="frame"/><text x="319" y="72" class="frameLbl">Hindsight API</text><rect x="585" y="80" width="600" height="445" rx="14" class="frame"/><text x="599" y="72" class="frameLbl">Memory Bank</text><rect x="585" y="560" width="600" height="115" rx="14" class="frame"/><text x="599" y="552" class="frameLbl">Hindsight Worker</text><text x="600" y="103" class="grpLbl">Sources</text><text x="790" y="103" class="grpLbl">Indexes</text><text x="980" y="103" class="grpLbl">Memories</text><text x="600" y="424" class="grpLbl">Synthesized</text><g><path d="M254,190 C287,190 287,158 320,158" class="edge"/></g><g><g class="node on"><rect x="30" y="80" width="240" height="440" rx="16"/><text x="42" y="102" class="t">Your AI Agent</text><g/></g><g class="node  on"><rect x="46" y="130" width="208" height="120" rx="9"/><text x="58" y="152" class="t">user</text><g><text x="58" y="172" class="s">“Alice joined Google</text><text x="58" y="188" class="s">in March, she loves</text><text x="58" y="204" class="s">the research team.”</text></g></g><g class="node  on"><rect x="46" y="290" width="208" height="120" rx="9"/><text x="58" y="312" class="t">agent</text><g><text x="58" y="332" class="s">“Noted, I’ll suggest</text><text x="58" y="348" class="s">her for the ML</text><text x="58" y="364" class="s">project.”</text></g></g><g class="node dim"><rect x="320" y="240" width="210" height="184" rx="9"/><text x="332" y="262" class="t">Recall</text><g/></g><g class="node dim"><rect x="330" y="292" width="92" height="56" rx="9"/><text x="342" y="314" class="t" style="font-size:12px">Semantic</text><g><text x="342" y="332" class="s" style="font-size:10px">by meaning</text></g></g><g class="node dim"><rect x="428" y="292" width="92" height="56" rx="9"/><text x="440" y="314" class="t" style="font-size:12px">Keyword</text><g><text x="440" y="332" class="s" style="font-size:10px">exact words</text></g></g><g class="node dim"><rect x="330" y="356" width="92" height="56" rx="9"/><text x="342" y="378" class="t" style="font-size:12px">Graph</text><g><text x="342" y="396" class="s" style="font-size:10px" textLength="68" lengthAdjust="spacingAndGlyphs">via entities</text></g></g><g class="node dim"><rect x="428" y="356" width="92" height="56" rx="9"/><text x="440" y="378" class="t" style="font-size:12px">Temporal</text><g><text x="440" y="396" class="s" style="font-size:10px">by time</text></g></g><g class="node dim"><rect x="320" y="110" width="210" height="96" rx="9"/><text x="332" y="132" class="t">Retain</text><g><text x="332" y="152" class="s">LLM extraction</text></g></g><g class="node dim"><rect x="320" y="450" width="210" height="70" rx="9"/><text x="332" y="472" class="t">Reflect</text><g><text x="332" y="492" class="s">agent loop</text></g></g><g class="node dim"><rect x="600" y="110" width="170" height="120" rx="9"/><text x="612" y="132" class="t">Documents</text><g/></g><g class="node dim"><rect x="600" y="245" width="170" height="140" rx="9"/><text x="612" y="267" class="t">Chunks</text><g/></g><g class="node dim"><rect x="790" y="110" width="170" height="58" rx="9"/><text x="802" y="132" class="t">Vectors</text><g/></g><g class="node dim"><rect x="790" y="178" width="170" height="58" rx="9"/><text x="802" y="200" class="t">Full text</text><g/></g><g class="node dim"><rect x="790" y="246" width="170" height="66" rx="9"/><text x="802" y="268" class="t">Entity graph</text><g/></g><g class="node dim"><rect x="790" y="322" width="170" height="63" rx="9"/><text x="802" y="344" class="t">Dates</text><g/></g><g class="node dim"><rect x="980" y="110" width="190" height="160" rx="9"/><text x="992" y="132" class="t">Facts</text><g><text x="992" y="152" class="s">world · experience</text><text x="992" y="168" class="s"/><text x="992" y="184" class="s">world</text><text x="992" y="200" class="s" textLength="166" lengthAdjust="spacingAndGlyphs">Alice works at Microsoft</text><text x="992" y="216" class="s">  Jan 2025</text></g></g><g class="node dim"><rect x="980" y="285" width="190" height="100" rx="9"/><text x="992" y="307" class="t">Observations</text><g><text x="992" y="327" class="s">consolidated beliefs</text></g></g><g class="node dim"><rect x="600" y="430" width="270" height="78" rx="9"/><text x="612" y="452" class="t">Mental Models</text><g><text x="612" y="472" class="s">为常问问题整理的摘要</text></g></g><g class="node dim"><rect x="890" y="430" width="280" height="78" rx="9"/><text x="902" y="452" class="t">Pages</text><g><text x="902" y="472" class="s">知识库自己写的动态文档</text></g></g><g class="node dim"><rect x="600" y="590" width="270" height="72" rx="9"/><text x="612" y="612" class="t">Consolidation</text><g><text x="612" y="632" class="s">facts → observations</text></g></g><g class="node dim"><rect x="890" y="590" width="280" height="72" rx="9"/><text x="902" y="612" class="t">Refresh</text><g><text x="902" y="632" class="s">observations → pages</text></g></g></g><g><circle r="5.5" class="pulse"/></g><text x="290" y="100" class="badge" opacity="0">stored ✓</text></g>
+<path d="M30 800H1230M120 800V904" stroke="#1c2836" stroke-width="1.5" fill="none"/>
+<text id="num" x="75" y="860" text-anchor="middle" style="font:bold 34px var(--mono);fill:var(--accent)">1</text>
+<g id="txt"><text x="140" y="832" class="captionZh">你的智能体把发生的事情发给 Hindsight：一段对话、一份文档或一段转录。</text><text x="140" y="869" class="captionEn">Your agent sends what happened: a conversation, a document, a transcript.</text></g>
+<g class="op on" data-op="retain" role="button" tabindex="0" aria-label="retain()" transform="translate(675,43)"><rect width="110" height="34" rx="17"/><text x="55.0" y="22" text-anchor="middle">retain()</text></g><g class="op bg" data-op="worker" role="button" tabindex="0" aria-label="后台 worker" transform="translate(795,43)"><rect width="135" height="34" rx="17"/><text x="67.5" y="22" text-anchor="middle">后台 worker</text></g><g class="op" data-op="recall" role="button" tabindex="0" aria-label="recall()" transform="translate(940,43)"><rect width="120" height="34" rx="17"/><text x="60.0" y="22" text-anchor="middle">recall()</text></g><g class="op" data-op="reflect" role="button" tabindex="0" aria-label="reflect()" transform="translate(1070,43)"><rect width="130" height="34" rx="17"/><text x="65.0" y="22" text-anchor="middle">reflect()</text></g><g id="prev" class="control" role="button" tabindex="0" transform="translate(30,930)"><rect width="115" height="36" rx="8"/><text x="57.5" y="23" text-anchor="middle">‹ 上一步</text></g><g id="play" class="control" role="button" tabindex="0" transform="translate(155,930)"><rect width="105" height="36" rx="8"/><text x="52.5" y="23" text-anchor="middle">❚❚ 暂停</text></g><g id="next" class="control" role="button" tabindex="0" transform="translate(270,930)"><rect width="115" height="36" rx="8"/><text x="57.5" y="23" text-anchor="middle">下一步 ›</text></g><g id="speed" class="control" role="button" tabindex="0" transform="translate(395,930)"><rect width="65" height="36" rx="8"/><text x="32.5" y="23" text-anchor="middle">1×</text></g><g id="dots" transform="translate(0,930)"><g class="dot on" role="button" tabindex="0" aria-label="第 1 步" transform="translate(480,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">1</text></g><g class="dot" role="button" tabindex="0" aria-label="第 2 步" transform="translate(532,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">2</text></g><g class="dot" role="button" tabindex="0" aria-label="第 3 步" transform="translate(584,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">3</text></g><g class="dot" role="button" tabindex="0" aria-label="第 4 步" transform="translate(636,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">4</text></g><g class="dot" role="button" tabindex="0" aria-label="第 5 步" transform="translate(688,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">5</text></g><g class="dot" role="button" tabindex="0" aria-label="第 6 步" transform="translate(740,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">6</text></g><g class="dot" role="button" tabindex="0" aria-label="第 7 步" transform="translate(792,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">7</text></g><g class="dot" role="button" tabindex="0" aria-label="第 8 步" transform="translate(844,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">8</text></g><g class="dot" role="button" tabindex="0" aria-label="第 9 步" transform="translate(896,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">9</text></g><g class="dot" role="button" tabindex="0" aria-label="第 10 步" transform="translate(948,0)"><rect x="0" y="0" width="44" height="36" rx="7"/><text x="22" y="23" text-anchor="middle">10</text></g></g><text x="30" y="997" style="font:12px var(--mono);fill:var(--muted)">← → 切换步骤 · 空格 播放/暂停 · 点击顶部操作跳转 · 10 步循环 · 内容沿用提供的原稿</text><script><![CDATA[
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("diagram");
+
+const N={
+  agent:{x:30,y:80,w:240,h:440,t:"Your AI Agent",s:[]},
+  userMsg:{x:46,y:130,w:208,h:120,t:"user",s:["“Alice joined Google","in March, she loves","the research team.”"]},
+  agentMsg:{x:46,y:290,w:208,h:120,t:"agent",s:["“Noted, I’ll suggest","her for the ML","project.”"]},
+  retain:{x:320,y:110,w:210,h:96,t:"Retain",s:["LLM extraction"]},
+  recall:{x:320,y:240,w:210,h:184,t:"Recall",s:[]},
+  sem:{x:330,y:292,w:92,h:56,t:"Semantic",s:["by meaning"]},
+  kw:{x:428,y:292,w:92,h:56,t:"Keyword",s:["exact words"]},
+  gr:{x:330,y:356,w:92,h:56,t:"Graph",s:["via entities"]},
+  tm:{x:428,y:356,w:92,h:56,t:"Temporal",s:["by time"]},
+  reflect:{x:320,y:450,w:210,h:70,t:"Reflect",s:["agent loop"]},
+  docs:{x:600,y:110,w:170,h:120,t:"Documents",s:[]},
+  chunks:{x:600,y:245,w:170,h:140,t:"Chunks",s:[]},
+  vec:{x:790,y:110,w:170,h:58,t:"Vectors",s:[]},
+  ft:{x:790,y:178,w:170,h:58,t:"Full text",s:[]},
+  eg:{x:790,y:246,w:170,h:66,t:"Entity graph",s:[]},
+  dt:{x:790,y:322,w:170,h:63,t:"Dates",s:[]},
+  facts:{x:980,y:110,w:190,h:160,t:"Facts",s:["world · experience"]},
+  obs:{x:980,y:285,w:190,h:100,t:"Observations",s:["consolidated beliefs"]},
+  mm:{x:600,y:430,w:270,h:78,t:"Mental Models",s:["为常问问题整理的摘要"]},
+  pages:{x:890,y:430,w:280,h:78,t:"Pages",s:["知识库自己写的动态文档"]},
+  cons:{x:600,y:590,w:270,h:72,t:"Consolidation",s:["facts → observations"]},
+  refresh:{x:890,y:590,w:280,h:72,t:"Refresh",s:["observations → pages"]},
+};
+
+const BASE_FACTS=["world","Alice works at Microsoft","  Jan 2025"];
+const STEPS=[
+ {op:"retain",on:["agent","userMsg","agentMsg"],edges:[["userMsg","retain"]],
+  zh:"你的智能体把发生的事情发给 Hindsight：一段对话、一份文档或一段转录。",
+  en:"Your agent sends what happened: a conversation, a document, a transcript.",
+  set:{facts:["world · experience","",...BASE_FACTS]}},
+ {op:"retain",on:["retain","docs","chunks"],edges:[["retain","docs"],["docs","chunks"]],
+  zh:"原文作为文档保存下来，并被切分成块。",
+  en:"The original text is stored as a document.",
+  set:{docs:["chat","+Sep 22 · 2 messages"],chunks:["+#1 “Alice joined","+Google in March,","+she loves…”"],facts:["world · experience","",...BASE_FACTS]}},
+ {op:"retain",on:["retain","facts"],edges:[["retain","facts"]],
+  zh:"LLM 从对话中抽取类型化事实：Alice 加入 Google 是世界事实，“我推荐了她”是经验事实。",
+  en:"LLM extraction turns the conversation into typed facts.",
+  set:{docs:["chat","Sep 22 · 2 messages"],chunks:["#1 “Alice joined","Google in March,","she loves…”"],
+       facts:["world · experience",...BASE_FACTS,"+world  Alice joined Google","+  Mar 2026  [new]","+exp  I suggested Alice","+  for the ML project  [new]"]}},
+ {op:"retain",on:["vec","ft","eg","dt"],edges:[["chunks","vec"],["chunks","ft"],["facts","eg"],["facts","dt"]],
+  zh:"同时建立四种索引：向量、全文、实体图和日期，供后面四路检索使用。",
+  en:"Vectors, full text, entity graph and dates are indexed.",
+  set:{vec:["+2 embeddings"],ft:["+alice · google · research"],eg:["+Alice · Google · ML project"],dt:["+Mar 2026 · Sep 2026"]}},
+ {op:"retain",on:["retain","agent","agentMsg"],edges:[["retain","agentMsg"]],badge:true,
+  zh:"retain() 立即返回 stored ✓，智能体继续干活；整合在后台异步进行。",
+  en:"retain() returns; consolidation happens in the background.",
+  set:{}},
+ {op:"worker",on:["cons","facts","obs"],edges:[["facts","cons"],["obs","cons"]],
+  zh:"后台工作进程拾起新事实，准备与已有的观察进行比对。",
+  en:"The worker picks up the new facts.",
+  set:{cons:["+2 new facts"],obs:["consolidated beliefs","Alice works","at Microsoft","  1 source"]}},
+ {op:"worker",on:["cons","facts"],warn:["obs","cons"],edges:[["cons","obs"]],
+  zh:"整合把新事实与知识库已有的观察逐一核对。其中一条对不上：到底是 Microsoft 还是 Google？",
+  en:"Consolidation picks up the new facts and checks them against the observations the bank already holds. One disagrees: Microsoft or Google?",
+  set:{cons:["!conflict","!Microsoft vs Google"],obs:["consolidated beliefs","Alice works","at Microsoft","!  1 source · conflict"]}},
+ {op:"worker",on:["cons","refresh","pages"],good:["obs"],edges:[["cons","obs"],["obs","refresh"],["refresh","pages"]],
+  zh:"观察被修正而不是覆盖：Alice 现在在 Google，曾在 Microsoft，历史保留。随后相关页面被增量重写。",
+  en:"Refined, not overwritten — then pages in scope are rewritten.",
+  set:{cons:["*resolved by date"],obs:["consolidated beliefs","*Alice works at Google","*  (was Microsoft)","*  2 sources · history kept"],
+       pages:["*People / Alice — rewritten"],refresh:["*1 page rewritten"]}},
+ {op:"recall",on:["recall","sem","kw","gr","tm","vec","ft","eg","dt","userMsg"],
+  edges:[["userMsg","recall"],["sem","vec"],["kw","ft"],["gr","eg"],["tm","dt"],["recall","agentMsg"]],
+  zh:"recall() 并行跑四路检索，按排名（而非分数）融合，交叉编码器重排，再按 token 预算截取后返回。",
+  en:"Four searches in parallel, fused by rank, re-ranked, cut to a token budget.",
+  set:{userMsg:["+“What does Alice","+prefer?”"],agentMsg:["recalled memories","*fits token budget"]}},
+ {op:"reflect",on:["reflect","mm","pages","obs","facts","userMsg","agentMsg"],
+  edges:[["userMsg","reflect"],["reflect","mm"],["reflect","pages"],["reflect","obs"],["reflect","facts"],["reflect","agentMsg"]],
+  zh:"reflect() 运行智能体循环：先读心智模型和页面，再看观察，最后才查原始事实，并只引用实际检索到的 ID。",
+  en:"An agentic loop that checks sources in priority order and cites what it used.",
+  set:{userMsg:["+“Should Alice join","+the ML project?”"],agentMsg:["+“Yes — she joined","+Google’s research","+team in March.”","*cites 3 memories"]}},
+];
+
+/* ---------- build static svg ---------- */
+svg.replaceChildren();
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+function frame(x,y,w,h,label){el("rect",{x,y,width:w,height:h,rx:14,class:"frame"});const t=el("text",{x:x+14,y:y-8,class:"frameLbl"});t.textContent=label}
+frame(305,80,240,455,"Hindsight API");
+frame(585,80,600,445,"Memory Bank");
+frame(585,560,600,115,"Hindsight Worker");
+[["Sources",600,103],["Indexes",790,103],["Memories",980,103],["Synthesized",600,424]].forEach(([l,x,y])=>{const t=el("text",{x,y,class:"grpLbl"});t.textContent=l});
+
+const edgeLayer=el("g",{});
+const nodeLayer=el("g",{});
+const pulseLayer=el("g",{});
+const G={};
+const order=["agent","userMsg","agentMsg","recall","sem","kw","gr","tm","retain","reflect","docs","chunks","vec","ft","eg","dt","facts","obs","mm","pages","cons","refresh"];
+order.forEach(id=>{
+  const n=N[id];const g=el("g",{class:"node"},nodeLayer);
+  el("rect",{x:n.x,y:n.y,width:n.w,height:n.h,rx:id==="agent"?16:9},g);
+  const t=el("text",{x:n.x+12,y:n.y+22,class:"t"},g);t.textContent=n.t;
+  if(id==="sem"||id==="kw"||id==="gr"||id==="tm"){t.setAttribute("style","font-size:12px")}
+  const sg=el("g",{},g);G[id]={g,sg};
+});
+const badge=el("text",{x:290,y:100,class:"badge",opacity:0});badge.textContent="stored ✓";
+
+function setSub(id,lines){
+  const n=N[id],sg=G[id].sg;sg.innerHTML="";
+  const small=["sem","kw","gr","tm"].includes(id);
+  lines.forEach((ln,i)=>{
+    let cls="s";
+    if(ln.startsWith("+")){cls+=" new";ln=ln.slice(1)}
+    else if(ln.startsWith("!")){cls+=" bad";ln=ln.slice(1)}
+    else if(ln.startsWith("*")){cls+=" ok";ln=ln.slice(1)}
+    const t=el("text",{x:n.x+12,y:n.y+(small?40:42)+i*16,class:cls},sg);
+    if(small)t.setAttribute("style","font-size:10px");
+    t.textContent=ln; if(t.getComputedTextLength()>n.w-24){t.setAttribute("textLength",n.w-24);t.setAttribute("lengthAdjust","spacingAndGlyphs");}
+  });
+}
+
+/* ---------- edges ---------- */
+function anchor(a,b){
+  const ac={x:a.x+a.w/2,y:a.y+a.h/2},bc={x:b.x+b.w/2,y:b.y+b.h/2};
+  const dx=bc.x-ac.x,dy=bc.y-ac.y;
+  if(Math.abs(dx)>(a.w+b.w)/2-20 && Math.abs(dx)>=Math.abs(dy)*0.6){
+    const sx=dx>0?a.x+a.w:a.x, ex=dx>0?b.x:b.x+b.w;
+    const mx=(sx+ex)/2;
+    return `M${sx},${ac.y} C${mx},${ac.y} ${mx},${bc.y} ${ex},${bc.y}`;
+  }
+  const sy=dy>0?a.y+a.h:a.y, ey=dy>0?b.y:b.y+b.h;
+  const my=(sy+ey)/2;
+  return `M${ac.x},${sy} C${ac.x},${my} ${bc.x},${my} ${bc.x},${ey}`;
+}
+let pulses=[];
+function drawEdges(list){
+  edgeLayer.innerHTML="";pulseLayer.innerHTML="";pulses=[];
+  list.forEach(([a,b],i)=>{
+    const p=el("path",{d:anchor(N[a],N[b]),class:"edge"},edgeLayer);
+    const c=el("circle",{r:5.5,class:"pulse"},pulseLayer);
+    pulses.push({p,c,len:p.getTotalLength(),off:i*0.22});
+  });
+}
+
+/* ---------- state ---------- */
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let cur=0,playing=!reduced.matches,speed=1,stepStart=performance.now(),elapsed=0,last=performance.now();
+const STEP_MS=4200;
+const dotsEl=document.getElementById("dots");dotsEl.replaceChildren();
+STEPS.forEach((_,i)=>{const d=el("g",{class:"dot",role:"button",tabindex:0,"aria-label":"第 "+(i+1)+" 步",transform:`translate(${480+i*52},0)`},dotsEl); el("rect",{x:0,y:0,width:44,height:36,rx:7},d); const t=el("text",{x:22,y:23,"text-anchor":"middle"},d);t.textContent=i+1;d.onclick=()=>go(i)});
+
+// cumulative state so later steps keep earlier content
+function stateAt(i){
+  const s={};for(const id in N)s[id]=N[id].s.slice();
+  for(let k=0;k<=i;k++)Object.assign(s,STEPS[k].set);
+  // strip "new" markers from content set in earlier steps
+  for(let k=0;k<i;k++)for(const id in STEPS[k].set){
+    if(!(id in STEPS[i].set))s[id]=s[id].map(l=>l.replace(/^[+!]/,""));
+  }
+  return s;
+}
+function go(i){
+  cur=(i+STEPS.length)%STEPS.length;elapsed=0;stepStart=performance.now();
+  const st=STEPS[cur],state=stateAt(cur);
+  for(const id in N){
+    setSub(id,state[id]);
+    const g=G[id].g;
+    const on=st.on.includes(id)||(st.warn||[]).includes(id)||(st.good||[]).includes(id);
+    g.setAttribute("class","node "+(on?"":"dim")+((st.warn||[]).includes(id)?" warn":"")+((st.good||[]).includes(id)?" good":"")+(st.on.includes(id)?" on":""));
+  }
+  // container nodes never fully dim when children active
+  if(st.on.some(x=>["userMsg","agentMsg"].includes(x)))G.agent.g.classList.remove("dim");
+  if(st.on.some(x=>["sem","kw","gr","tm"].includes(x)))G.recall.g.classList.remove("dim");
+  drawEdges(st.edges);
+  badge.setAttribute("opacity",st.badge?1:0);
+  document.getElementById("num").textContent=cur+1;
+  setCaption(st.zh,st.en);
+  [...dotsEl.children].forEach((d,k)=>d.classList.toggle("on",k===cur));
+  document.querySelectorAll(".op").forEach(o=>o.classList.toggle("on",o.dataset.op===st.op));
+}
+function tick(now){
+  const delta=now-last;last=now;
+  if(playing && !document.hidden)elapsed+=delta*speed;
+  if(!reduced.matches) pulses.forEach(({p,c,len,off})=>{
+    const t=((elapsed/1400)+off)%1,pt=p.getPointAtLength(t*len);
+    c.setAttribute("transform",`translate(${pt.x},${pt.y})`);
+    c.setAttribute("opacity",Math.sin(t*Math.PI).toFixed(2));
+  });
+  else pulses.forEach(({c})=>c.setAttribute("opacity",0));
+  if(playing && elapsed>=STEP_MS)go(cur+1);
+  requestAnimationFrame(tick);
+}
+const playBtn=document.getElementById("play");
+function setPlay(v){playing=v;playBtn.querySelector("text").textContent=v?"❚❚ 暂停":"▶ 播放";document.documentElement.classList.toggle("paused",!v);last=performance.now()}
+playBtn.onclick=()=>setPlay(!playing);
+document.getElementById("prev").onclick=()=>go(cur-1);
+document.getElementById("next").onclick=()=>go(cur+1);
+const speeds=[1,1.5,2,0.5];
+document.getElementById("speed").onclick=e=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];e.currentTarget.querySelector("text").textContent=speed+"×"};
+addEventListener("keydown",e=>{
+  if((e.key==="Enter" || e.key===" ") && e.target.closest?.("[role=button]")){e.preventDefault();e.target.closest("[role=button]").dispatchEvent(new MouseEvent("click",{bubbles:true}));return;}
+  if(e.key==="ArrowRight")go(cur+1);
+  else if(e.key==="ArrowLeft")go(cur-1);
+  else if(e.key===" "){e.preventDefault();setPlay(!playing)}
+});
+function setCaption(zh,en){
+ const box=document.getElementById("txt");box.replaceChildren();
+ const lines=[];let line="";
+ for(const c of zh){line+=c;if([...line].reduce((n,v)=>n+(/[\x00-\x7f]/.test(v)?0.55:1),0)>=53){lines.push(line);line="";}}
+ if(line)lines.push(line);
+ lines.forEach((l,i)=>{const t=el("text",{x:140,y:832+i*29,class:"captionZh"},box);t.textContent=l;});
+ const t=el("text",{x:140,y:832+lines.length*29+8,class:"captionEn"},box);t.textContent=en;
+ if(t.getComputedTextLength()>1050){t.setAttribute("textLength",1050);t.setAttribute("lengthAdjust","spacingAndGlyphs");}
+}
+document.querySelectorAll(".op").forEach(o=>o.onclick=()=>go(STEPS.findIndex(s=>s.op===o.dataset.op)));
+go(0);setPlay(playing);requestAnimationFrame(tick);
+]]></script></svg>
